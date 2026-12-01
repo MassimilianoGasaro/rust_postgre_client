@@ -33,6 +33,9 @@ import { AUTH_PAGE_STYLES } from './auth-page.styles';
       @if (expired) {
         <p class="notice" role="status">{{ 'auth.sessionExpired' | transloco }}</p>
       }
+      @if (passwordReset) {
+        <p class="notice" role="status">{{ 'auth.passwordResetDone' | transloco }}</p>
+      }
       @if (error()) {
         <p class="error" role="alert">{{ error()! | transloco }}</p>
       }
@@ -57,6 +60,9 @@ import { AUTH_PAGE_STYLES } from './auth-page.styles';
       </form>
 
       <p class="alt">
+        <a routerLink="/forgot-password">{{ 'auth.forgotLink' | transloco }}</a>
+      </p>
+      <p class="alt">
         {{ 'auth.noAccount' | transloco }}
         <a routerLink="/register">{{ 'auth.register' | transloco }}</a>
       </p>
@@ -68,8 +74,11 @@ export class LoginPage {
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
 
+  private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
   /** Sessione chiusa dall'interceptor (`/login?expired=1`). */
-  protected readonly expired = inject(ActivatedRoute).snapshot.queryParamMap.get('expired') === '1';
+  protected readonly expired = this.query.get('expired') === '1';
+  /** Password appena reimpostata dal link dell'email (`/login?reset=1`). */
+  protected readonly passwordReset = this.query.get('reset') === '1';
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     email: ['', [Validators.required, Validators.pattern(/@/)]],

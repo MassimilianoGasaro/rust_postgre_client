@@ -100,6 +100,16 @@ export class AuthService {
     );
   }
 
+  /** Chiede il link di reset della password: il backend risponde 204 anche per email non registrate. */
+  forgotPassword(email: string): Observable<void> {
+    return this.http.post<void>('/api/auth/forgot-password', { email });
+  }
+
+  /** Imposta la nuova password con il token ricevuto nel link dell'email. */
+  resetPassword(token: string, password: string): Observable<void> {
+    return this.http.post<void>('/api/auth/reset-password', { token, password });
+  }
+
   logout(reason?: 'expired'): void {
     this.state.set(null);
     clearStorage();

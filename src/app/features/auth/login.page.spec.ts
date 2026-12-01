@@ -111,5 +111,17 @@ describe('LoginPage', () => {
   it('does not show the session-expired message otherwise', () => {
     const { el } = setup();
     expect(el.textContent).not.toContain(itJson.auth.sessionExpired);
+    expect(el.textContent).not.toContain(itJson.auth.passwordResetDone);
+  });
+
+  it('links to the forgot-password page', () => {
+    const { el } = setup();
+    const link = el.querySelector<HTMLAnchorElement>('a[href="/forgot-password"]');
+    expect(link?.textContent).toContain(itJson.auth.forgotLink);
+  });
+
+  it('confirms the password change with ?reset=1', () => {
+    const { el } = setup({ reset: '1' });
+    expect(el.textContent).toContain(itJson.auth.passwordResetDone);
   });
 });
