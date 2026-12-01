@@ -31,7 +31,13 @@ L'app deve essere servita dalla **radice del sito** (`/`): le traduzioni sono ca
 
 ### Indirizzo del backend
 
-In sviluppo le chiamate `/api/...` restano relative (proxy di `ng serve`). La build di produzione usa `src/environments/environment.prod.ts`: `apiBaseUrl` e' l'indirizzo pubblico del backend su Render (`https://rust-postgre-api.onrender.com`) e viene anteposto alle chiamate `/api/...`. Se il servizio Render ha un altro indirizzo, aggiorna quel valore. Il backend deve avere `CORS_ORIGIN` uguale all'indirizzo del client (es. `https://rust-postgre-client.pages.dev`).
+In sviluppo le chiamate `/api/...` restano relative (proxy di `ng serve`). La build di produzione usa `src/environments/environment.prod.ts`: `apiBaseUrl` e' l'indirizzo pubblico del backend (`https://api.vo2maxxy.com`, dominio personalizzato del servizio Render) e viene anteposto alle chiamate `/api/...`. Il backend deve avere `CORS_ORIGIN` uguale all'indirizzo del client (`https://app.vo2maxxy.com`): e' ammessa una sola origine, quindi il client raggiunto da `rust-postgre-client.pages.dev` non riesce a chiamare l'API.
+
+Domini (registrati e gestiti su Cloudflare):
+
+- `app.vo2maxxy.com`: client, collegato al progetto Pages (Custom domains);
+- `api.vo2maxxy.com`: backend, record CNAME verso il servizio Render (DNS only);
+- `vo2maxxy.com`: mittente delle email (`noreply@vo2maxxy.com`), dominio verificato su Resend.
 
 ### Cloudflare Pages
 
