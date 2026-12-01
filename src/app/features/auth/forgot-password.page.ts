@@ -1,13 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorKey } from '../../core/api/errors';
-import { LanguageToggleComponent } from '../../shared/language-toggle.component';
+import { IconComponent } from '../../shared/icon.component';
+import { AuthLayoutComponent } from './auth-layout.component';
 import { AUTH_PAGE_STYLES } from './auth-page.styles';
 
 /**
@@ -17,44 +15,41 @@ import { AUTH_PAGE_STYLES } from './auth-page.styles';
 @Component({
   selector: 'app-forgot-password-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ReactiveFormsModule,
-    RouterLink,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
-    LanguageToggleComponent,
-    TranslocoPipe,
-  ],
+  imports: [ReactiveFormsModule, RouterLink, AuthLayoutComponent, IconComponent, TranslocoPipe],
   styles: AUTH_PAGE_STYLES,
   template: `
-    <main class="auth-page">
-      <div class="lang-row"><app-language-toggle /></div>
-      <h1>{{ 'app.title' | transloco }}</h1>
-      <h2>{{ 'auth.forgotTitle' | transloco }}</h2>
-
+    <app-auth-layout title="auth.forgotTitle">
       @if (sent()) {
-        <p class="notice" role="status">{{ 'auth.forgotSent' | transloco }}</p>
+        <p class="ui-alert" role="status">{{ 'auth.forgotSent' | transloco }}</p>
       } @else {
-        <p>{{ 'auth.forgotIntro' | transloco }}</p>
+        <p class="intro">{{ 'auth.forgotIntro' | transloco }}</p>
         @if (error()) {
-          <p class="error" role="alert">{{ error()! | transloco }}</p>
+          <p class="ui-alert ui-alert--error" role="alert">{{ error()! | transloco }}</p>
         }
         <form [formGroup]="form" (ngSubmit)="submit()">
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'auth.email' | transloco }}</mat-label>
-            <input matInput type="email" formControlName="email" autocomplete="email" />
-          </mat-form-field>
-          <button mat-flat-button type="submit" [disabled]="form.invalid || busy()">
+          <div class="ui-form-row">
+            <label class="ui-label" for="forgot-email">{{ 'auth.email' | transloco }}</label>
+            <div class="ui-field">
+              <app-icon name="mail" />
+              <input
+                id="forgot-email"
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                [placeholder]="'auth.emailPlaceholder' | transloco"
+              />
+            </div>
+          </div>
+          <button class="ui-btn ui-btn--block" type="submit" [disabled]="form.invalid || busy()">
             {{ 'auth.forgotSubmit' | transloco }}
           </button>
         </form>
       }
 
-      <p class="alt">
-        <a routerLink="/login">{{ 'auth.backToLogin' | transloco }}</a>
+      <p class="foot">
+        <a class="ui-link" routerLink="/login">{{ 'auth.backToLogin' | transloco }}</a>
       </p>
-    </main>
+    </app-auth-layout>
   `,
 })
 export class ForgotPasswordPage {

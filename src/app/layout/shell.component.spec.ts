@@ -196,7 +196,7 @@ describe('ShellComponent', () => {
 
   it('the language selector calls LanguageService.set', () => {
     const { el, fixture, language } = setup('athlete', false);
-    el.querySelector<HTMLButtonElement>('mat-button-toggle[value="en"] button')!.click();
+    el.querySelector<HTMLButtonElement>('button[data-lang="en"]')!.click();
     fixture.detectChanges();
     expect(language.set).toHaveBeenCalledWith('en');
   });

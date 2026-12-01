@@ -5,6 +5,13 @@
 // custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
 @use './styles/glass' as glass;
+@use './styles/ui' as ui;
+
+:root {
+  @include ui.tokens;
+}
+
+@include ui.components;
 
 html {
   height: 100%;

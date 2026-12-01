@@ -1,16 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatRadioModule } from '@angular/material/radio';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService } from '../../core/auth/auth.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { errorKey } from '../../core/api/errors';
 import { Role } from '../../core/api/models';
-import { LanguageToggleComponent } from '../../shared/language-toggle.component';
+import { IconComponent } from '../../shared/icon.component';
+import { PasswordToggleComponent } from '../../shared/password-toggle.component';
+import { AuthLayoutComponent } from './auth-layout.component';
 import { AUTH_PAGE_STYLES } from './auth-page.styles';
 
 @Component({
@@ -19,60 +17,91 @@ import { AUTH_PAGE_STYLES } from './auth-page.styles';
   imports: [
     ReactiveFormsModule,
     RouterLink,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatRadioModule,
-    LanguageToggleComponent,
+    AuthLayoutComponent,
+    IconComponent,
+    PasswordToggleComponent,
     TranslocoPipe,
   ],
   styles: AUTH_PAGE_STYLES,
   template: `
-    <main class="auth-page">
-      <div class="lang-row"><app-language-toggle /></div>
-      <h1>{{ 'app.title' | transloco }}</h1>
-      <h2>{{ 'auth.registerTitle' | transloco }}</h2>
-
+    <app-auth-layout title="auth.registerTitle" subtitle="auth.registerSubtitle">
       @if (error()) {
-        <p class="error" role="alert">{{ error()! | transloco }}</p>
+        <p class="ui-alert ui-alert--error" role="alert">{{ error()! | transloco }}</p>
       }
 
       <form [formGroup]="form" (ngSubmit)="submit()">
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'auth.email' | transloco }}</mat-label>
-          <input matInput type="email" formControlName="email" autocomplete="email" />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'auth.username' | transloco }}</mat-label>
-          <input matInput type="text" formControlName="username" autocomplete="username" />
-          <mat-hint>{{ 'auth.usernameHint' | transloco }}</mat-hint>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'auth.password' | transloco }}</mat-label>
-          <input matInput type="password" formControlName="password" autocomplete="new-password" />
-          <mat-hint>{{ 'auth.passwordHint' | transloco }}</mat-hint>
-        </mat-form-field>
-
-        <fieldset>
-          <legend>{{ 'auth.role' | transloco }}</legend>
-          <mat-radio-group formControlName="role" [attr.aria-label]="'auth.role' | transloco">
-            <mat-radio-button value="athlete">{{
-              'auth.roleAthlete' | transloco
-            }}</mat-radio-button>
-            <mat-radio-button value="coach">{{ 'auth.roleCoach' | transloco }}</mat-radio-button>
-          </mat-radio-group>
+        <fieldset class="ui-segmented">
+          <legend class="ui-label">{{ 'auth.role' | transloco }}</legend>
+          <div class="ui-segmented__options">
+            <label class="ui-segmented__option">
+              <input type="radio" formControlName="role" value="athlete" />
+              {{ 'auth.roleAthlete' | transloco }}
+            </label>
+            <label class="ui-segmented__option">
+              <input type="radio" formControlName="role" value="coach" />
+              {{ 'auth.roleCoach' | transloco }}
+            </label>
+          </div>
         </fieldset>
 
-        <button mat-flat-button type="submit" [disabled]="form.invalid || busy()">
+        <div class="ui-form-row">
+          <label class="ui-label" for="register-email">{{ 'auth.email' | transloco }}</label>
+          <div class="ui-field">
+            <app-icon name="mail" />
+            <input
+              id="register-email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              [placeholder]="'auth.emailPlaceholder' | transloco"
+            />
+          </div>
+        </div>
+        <div class="ui-form-row">
+          <label class="ui-label" for="register-username">{{ 'auth.username' | transloco }}</label>
+          <div class="ui-field">
+            <app-icon name="user" />
+            <input
+              id="register-username"
+              type="text"
+              formControlName="username"
+              autocomplete="username"
+              aria-describedby="register-username-hint"
+            />
+          </div>
+          <small class="ui-hint" id="register-username-hint">{{
+            'auth.usernameHint' | transloco
+          }}</small>
+        </div>
+        <div class="ui-form-row">
+          <label class="ui-label" for="register-password">{{ 'auth.password' | transloco }}</label>
+          <div class="ui-field">
+            <app-icon name="lock" />
+            <input
+              #pw
+              id="register-password"
+              type="password"
+              formControlName="password"
+              autocomplete="new-password"
+              aria-describedby="register-password-hint"
+            />
+            <app-password-toggle [target]="pw" />
+          </div>
+          <small class="ui-hint" id="register-password-hint">{{
+            'auth.passwordHint' | transloco
+          }}</small>
+        </div>
+
+        <button class="ui-btn ui-btn--block" type="submit" [disabled]="form.invalid || busy()">
           {{ 'auth.register' | transloco }}
         </button>
       </form>
 
-      <p class="alt">
+      <p class="foot">
         {{ 'auth.haveAccount' | transloco }}
-        <a routerLink="/login">{{ 'auth.login' | transloco }}</a>
+        <a class="ui-link" routerLink="/login">{{ 'auth.login' | transloco }}</a>
       </p>
-    </main>
+    </app-auth-layout>
   `,
 })
 export class RegisterPage {

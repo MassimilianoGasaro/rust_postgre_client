@@ -1,4 +1,4 @@
-# Allenamento - client web
+# VO2maxxy - client web
 
 Client Angular (Material, Transloco, ECharts) per la piattaforma di allenamento sportivo. Il backend Rust e' un repository separato: https://github.com/MassimilianoGasaro/rust_postgre
 

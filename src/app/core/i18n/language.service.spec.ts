@@ -136,10 +136,10 @@ describe('LanguageService', () => {
     const { service } = setup(false);
     service.set('en');
     expect(document.documentElement.lang).toBe('en');
-    expect(document.title).toBe('Training');
+    expect(document.title).toBe('VO2maxxy');
     service.set('it');
     expect(document.documentElement.lang).toBe('it');
-    expect(document.title).toBe('Allenamento');
+    expect(document.title).toBe('VO2maxxy');
   });
 
   it('init with a stored rp.lang=en updates <html lang> and the title', () => {
@@ -147,7 +147,7 @@ describe('LanguageService', () => {
     const { service } = setup(false);
     service.init();
     expect(document.documentElement.lang).toBe('en');
-    expect(document.title).toBe('Training');
+    expect(document.title).toBe('VO2maxxy');
   });
 
   it('ignores a late title result when the active language changed meanwhile', () => {

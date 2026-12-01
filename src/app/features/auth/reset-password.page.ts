@@ -7,13 +7,12 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorKey } from '../../core/api/errors';
-import { LanguageToggleComponent } from '../../shared/language-toggle.component';
+import { IconComponent } from '../../shared/icon.component';
+import { PasswordToggleComponent } from '../../shared/password-toggle.component';
+import { AuthLayoutComponent } from './auth-layout.component';
 import { AUTH_PAGE_STYLES } from './auth-page.styles';
 
 const INVALID_LINK = 'errors.INVALID_RESET_TOKEN';
@@ -34,56 +33,76 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   imports: [
     ReactiveFormsModule,
     RouterLink,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
-    LanguageToggleComponent,
+    AuthLayoutComponent,
+    IconComponent,
+    PasswordToggleComponent,
     TranslocoPipe,
   ],
   styles: AUTH_PAGE_STYLES,
   template: `
-    <main class="auth-page">
-      <div class="lang-row"><app-language-toggle /></div>
-      <h1>{{ 'app.title' | transloco }}</h1>
-      <h2>{{ 'auth.resetTitle' | transloco }}</h2>
-
+    <app-auth-layout title="auth.resetTitle">
       @if (error()) {
-        <p class="error" role="alert">{{ error()! | transloco }}</p>
+        <p class="ui-alert ui-alert--error" role="alert">{{ error()! | transloco }}</p>
       }
 
       @if (linkInvalid()) {
-        <p class="alt">
-          <a routerLink="/forgot-password">{{ 'auth.requestNewLink' | transloco }}</a>
-        </p>
+        <a class="ui-btn ui-btn--secondary ui-btn--block" routerLink="/forgot-password">{{
+          'auth.requestNewLink' | transloco
+        }}</a>
       } @else {
         <form [formGroup]="form" (ngSubmit)="submit()">
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'auth.newPassword' | transloco }}</mat-label>
-            <input
-              matInput
-              type="password"
-              formControlName="password"
-              autocomplete="new-password"
-            />
-            <mat-hint>{{ 'auth.passwordHint' | transloco }}</mat-hint>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'auth.confirmPassword' | transloco }}</mat-label>
-            <input matInput type="password" formControlName="confirm" autocomplete="new-password" />
+          <div class="ui-form-row">
+            <label class="ui-label" for="reset-password">{{
+              'auth.newPassword' | transloco
+            }}</label>
+            <div class="ui-field">
+              <app-icon name="lock" />
+              <input
+                #pw
+                id="reset-password"
+                type="password"
+                formControlName="password"
+                autocomplete="new-password"
+                aria-describedby="reset-password-hint"
+              />
+              <app-password-toggle [target]="pw" />
+            </div>
+            <small class="ui-hint" id="reset-password-hint">{{
+              'auth.passwordHint' | transloco
+            }}</small>
+          </div>
+          <div class="ui-form-row">
+            <label class="ui-label" for="reset-confirm">{{
+              'auth.confirmPassword' | transloco
+            }}</label>
+            <div class="ui-field">
+              <app-icon name="lock" />
+              <input
+                #confirm
+                id="reset-confirm"
+                type="password"
+                formControlName="confirm"
+                autocomplete="new-password"
+                aria-describedby="reset-confirm-hint"
+              />
+              <app-password-toggle [target]="confirm" />
+            </div>
             @if (form.hasError('mismatch') && form.controls.confirm.value) {
-              <mat-hint>{{ 'auth.passwordMismatch' | transloco }}</mat-hint>
+              <small class="ui-hint ui-hint--error" id="reset-confirm-hint">{{
+                'auth.passwordMismatch' | transloco
+              }}</small>
             }
-          </mat-form-field>
-          <button mat-flat-button type="submit" [disabled]="form.invalid || busy()">
+          </div>
+          <button class="ui-btn ui-btn--block" type="submit" [disabled]="form.invalid || busy()">
             {{ 'auth.resetSubmit' | transloco }}
           </button>
         </form>
       }
 
-      <p class="alt">
-        <a routerLink="/login">{{ 'auth.backToLogin' | transloco }}</a>
+      <p class="foot">
+        <a class="ui-link" routerLink="/login">{{ 'auth.backToLogin' | transloco }}</a>
       </p>
-    </main>
+    </app-auth-layout>
   `,
 })
 export class ResetPasswordPage {

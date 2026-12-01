@@ -137,10 +137,8 @@ const NAV_ITEMS: Record<Role, NavItem[]> = {
     }
     .lang {
       margin-right: 8px;
-      --mat-button-toggle-background-color: transparent;
-      --mat-button-toggle-divider-color: var(--glass-rim);
-      --mat-button-toggle-shape: 999px;
-      --mat-button-toggle-height: 36px;
+      --lang-radius: 999px;
+      --lang-height: 28px;
     }
     .dot {
       position: absolute;

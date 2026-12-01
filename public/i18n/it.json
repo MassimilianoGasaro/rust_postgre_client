@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Allenamento"
+    "title": "VO2maxxy"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -98,7 +98,12 @@
     "passwordMismatch": "Le password non coincidono",
     "resetSubmit": "Salva la password",
     "requestNewLink": "Richiedi un nuovo link",
-    "passwordResetDone": "Password aggiornata: accedi con la nuova password."
+    "passwordResetDone": "Password aggiornata: accedi con la nuova password.",
+    "loginSubtitle": "Bentornato, riprendi i tuoi allenamenti",
+    "registerSubtitle": "Tutti i tuoi allenamenti in un unico posto",
+    "emailPlaceholder": "nome@esempio.com",
+    "show": "Mostra",
+    "hide": "Nascondi"
   },
   "common": {
     "cancel": "Annulla",

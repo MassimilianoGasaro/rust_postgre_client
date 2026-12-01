@@ -1,20 +1,14 @@
-/** Stili condivisi dalle pagine di accesso (login e registrazione): scheda centrata, campi a tutta larghezza. */
+/**
+ * Stili condivisi dal contenuto delle pagine di accesso (dentro `app-auth-layout`).
+ * Campi, bottoni e avvisi usano le classi globali `.ui-*` (src/styles/_ui.scss).
+ */
 export const AUTH_PAGE_STYLES = `
   :host { display: block; }
-  .auth-page {
-    box-sizing: border-box;
-    max-width: 420px;
-    margin: 0 auto;
-    padding: 24px 16px;
-  }
-  .lang-row { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-  h1 { margin: 0 0 4px; font: var(--mat-sys-headline-medium); }
-  h2 { margin: 0 0 16px; font: var(--mat-sys-title-medium); }
-  form { display: flex; flex-direction: column; gap: 4px; }
-  mat-form-field { width: 100%; }
-  .notice { padding: 8px 12px; border-radius: 8px; background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); }
-  .error { padding: 8px 12px; border-radius: 8px; background: var(--mat-sys-error-container); color: var(--mat-sys-on-error-container); }
-  .alt { margin-top: 16px; }
-  fieldset { border: 0; margin: 0 0 12px; padding: 0; }
-  legend { padding: 0; margin-bottom: 4px; font: var(--mat-sys-label-large); }
+  form, .stack { display: flex; flex-direction: column; gap: 14px; }
+  .intro { margin: 0 0 16px; font-size: 13.5px; line-height: 1.5; color: var(--ui-text-muted); }
+  .ui-alert { margin-bottom: 16px; }
+  .forgot { align-self: flex-end; margin-top: -4px; font-size: 12.5px; }
+  .ui-btn { margin-top: 4px; }
+  .foot { margin: 18px 0 0; text-align: center; font-size: 13px; color: var(--ui-text-muted); }
+  .foot .ui-link { color: var(--ui-text-strong); font-weight: 500; }
 `;
