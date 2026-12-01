@@ -21,6 +21,18 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/register.page').then((m) => m.RegisterPage),
   },
+  {
+    path: 'forgot-password',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/forgot-password.page').then((m) => m.ForgotPasswordPage),
+  },
+  {
+    // senza guard: il link dell'email deve funzionare anche se nel browser c'è una sessione aperta
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./features/auth/reset-password.page').then((m) => m.ResetPasswordPage),
+  },
   { path: '', pathMatch: 'full', redirectTo: homeRedirect },
   {
     // tutte le pagine protette vivono dentro la shell
