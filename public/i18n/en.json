@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Training"
+    "title": "VO2maxxy"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -98,7 +98,12 @@
     "passwordMismatch": "The passwords don't match",
     "resetSubmit": "Save password",
     "requestNewLink": "Request a new link",
-    "passwordResetDone": "Password updated: sign in with your new password."
+    "passwordResetDone": "Password updated: sign in with your new password.",
+    "loginSubtitle": "Welcome back, pick up your training",
+    "registerSubtitle": "All your training in one place",
+    "emailPlaceholder": "name@example.com",
+    "show": "Show",
+    "hide": "Hide"
   },
   "common": {
     "cancel": "Cancel",

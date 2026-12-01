@@ -49,7 +49,7 @@ const user = (role: 'athlete' | 'coach') => ({ id: 1, email: 'a@b.it', username:
 describe('LoginPage', () => {
   it('lets a guest switch language without calling the API', () => {
     const ctx = setup();
-    ctx.el.querySelector<HTMLButtonElement>('mat-button-toggle[value="en"] button')!.click();
+    ctx.el.querySelector<HTMLButtonElement>('button[data-lang="en"]')!.click();
     expect(ctx.language.set).toHaveBeenCalledWith('en');
     ctx.ctrl.expectNone(() => true);
   });
@@ -123,5 +123,38 @@ describe('LoginPage', () => {
   it('confirms the password change with ?reset=1', () => {
     const { el } = setup({ reset: '1' });
     expect(el.textContent).toContain(itJson.auth.passwordResetDone);
+  });
+
+  it('shows and hides the password without touching its value', () => {
+    const ctx = setup();
+    fill(ctx.el, '#login-password', 'secret-pass');
+    const input = ctx.el.querySelector<HTMLInputElement>('#login-password')!;
+    const toggle = ctx.el.querySelector<HTMLButtonElement>('[data-testid="password-toggle"]')!;
+    expect(toggle.getAttribute('aria-controls')).toBe('login-password');
+
+    toggle.click();
+    ctx.fixture.detectChanges();
+    expect(input.type).toBe('text');
+    expect(input.value).toBe('secret-pass');
+    expect(toggle.textContent).toContain(itJson.auth.hide);
+
+    toggle.click();
+    ctx.fixture.detectChanges();
+    expect(input.type).toBe('password');
+    expect(toggle.textContent).toContain(itJson.auth.show);
+  });
+
+  it('labels each field so it can be found by its name', () => {
+    const { el } = setup();
+    expect(el.querySelector('label[for="login-email"]')?.textContent).toContain(itJson.auth.email);
+    expect(el.querySelector('label[for="login-password"]')?.textContent).toContain(
+      itJson.auth.password,
+    );
+  });
+
+  it('marks the current language as pressed', () => {
+    const { el } = setup();
+    expect(el.querySelector('button[data-lang="it"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelector('button[data-lang="en"]')!.getAttribute('aria-pressed')).toBe('false');
   });
 });

@@ -55,7 +55,7 @@ const submitBtn = (el: HTMLElement) =>
 describe('RegisterPage', () => {
   it('lets a guest switch language without calling the API', () => {
     const ctx = setup();
-    ctx.el.querySelector<HTMLButtonElement>('mat-button-toggle[value="it"] button')!.click();
+    ctx.el.querySelector<HTMLButtonElement>('button[data-lang="it"]')!.click();
     expect(ctx.language.set).toHaveBeenCalledWith('it');
     ctx.ctrl.expectNone(() => true);
   });

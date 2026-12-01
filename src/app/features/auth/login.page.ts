@@ -1,14 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService } from '../../core/auth/auth.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { errorKey } from '../../core/api/errors';
-import { LanguageToggleComponent } from '../../shared/language-toggle.component';
+import { IconComponent } from '../../shared/icon.component';
+import { PasswordToggleComponent } from '../../shared/password-toggle.component';
+import { AuthLayoutComponent } from './auth-layout.component';
 import { AUTH_PAGE_STYLES } from './auth-page.styles';
 
 @Component({
@@ -17,56 +16,65 @@ import { AUTH_PAGE_STYLES } from './auth-page.styles';
   imports: [
     ReactiveFormsModule,
     RouterLink,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
-    LanguageToggleComponent,
+    AuthLayoutComponent,
+    IconComponent,
+    PasswordToggleComponent,
     TranslocoPipe,
   ],
   styles: AUTH_PAGE_STYLES,
   template: `
-    <main class="auth-page">
-      <div class="lang-row"><app-language-toggle /></div>
-      <h1>{{ 'app.title' | transloco }}</h1>
-      <h2>{{ 'auth.loginTitle' | transloco }}</h2>
-
+    <app-auth-layout title="auth.loginTitle" subtitle="auth.loginSubtitle">
       @if (expired) {
-        <p class="notice" role="status">{{ 'auth.sessionExpired' | transloco }}</p>
+        <p class="ui-alert" role="status">{{ 'auth.sessionExpired' | transloco }}</p>
       }
       @if (passwordReset) {
-        <p class="notice" role="status">{{ 'auth.passwordResetDone' | transloco }}</p>
+        <p class="ui-alert" role="status">{{ 'auth.passwordResetDone' | transloco }}</p>
       }
       @if (error()) {
-        <p class="error" role="alert">{{ error()! | transloco }}</p>
+        <p class="ui-alert ui-alert--error" role="alert">{{ error()! | transloco }}</p>
       }
 
       <form [formGroup]="form" (ngSubmit)="submit()">
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'auth.email' | transloco }}</mat-label>
-          <input matInput type="email" formControlName="email" autocomplete="username" />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'auth.password' | transloco }}</mat-label>
-          <input
-            matInput
-            type="password"
-            formControlName="password"
-            autocomplete="current-password"
-          />
-        </mat-form-field>
-        <button mat-flat-button type="submit" [disabled]="form.invalid || busy()">
+        <div class="ui-form-row">
+          <label class="ui-label" for="login-email">{{ 'auth.email' | transloco }}</label>
+          <div class="ui-field">
+            <app-icon name="mail" />
+            <input
+              id="login-email"
+              type="email"
+              formControlName="email"
+              autocomplete="username"
+              [placeholder]="'auth.emailPlaceholder' | transloco"
+            />
+          </div>
+        </div>
+        <div class="ui-form-row">
+          <label class="ui-label" for="login-password">{{ 'auth.password' | transloco }}</label>
+          <div class="ui-field">
+            <app-icon name="lock" />
+            <input
+              #pw
+              id="login-password"
+              type="password"
+              formControlName="password"
+              autocomplete="current-password"
+            />
+            <app-password-toggle [target]="pw" />
+          </div>
+        </div>
+        <a class="ui-link forgot" routerLink="/forgot-password">{{
+          'auth.forgotLink' | transloco
+        }}</a>
+        <button class="ui-btn ui-btn--block" type="submit" [disabled]="form.invalid || busy()">
           {{ 'auth.login' | transloco }}
         </button>
       </form>
 
-      <p class="alt">
-        <a routerLink="/forgot-password">{{ 'auth.forgotLink' | transloco }}</a>
-      </p>
-      <p class="alt">
+      <p class="foot">
         {{ 'auth.noAccount' | transloco }}
-        <a routerLink="/register">{{ 'auth.register' | transloco }}</a>
+        <a class="ui-link" routerLink="/register">{{ 'auth.register' | transloco }}</a>
       </p>
-    </main>
+    </app-auth-layout>
   `,
 })
 export class LoginPage {

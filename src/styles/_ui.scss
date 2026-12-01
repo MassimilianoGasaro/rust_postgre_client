@@ -1,0 +1,250 @@
+// Base visiva scura in HTML + CSS puro (sostituisce Angular Material pagina per pagina).
+// Variabili `--ui-*` su :root e classi `.ui-*` globali: non toccano i componenti Material.
+
+@mixin tokens {
+  --ui-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --ui-bg: #0b0c0e;
+  --ui-surface: #121316;
+  --ui-input: #0b0c0e;
+  --ui-border: #23252a;
+  --ui-border-strong: #2c2e34;
+
+  --ui-text: #e7e7ea;
+  --ui-text-strong: #fafafa;
+  --ui-text-muted: #8b8b95;
+  --ui-text-faint: #7a7a84;
+
+  --ui-accent: #ff7a1a;
+  --ui-accent-hover: #ff8f3d;
+  --ui-accent-text: #140800;
+  --ui-accent-ring: rgba(255, 122, 26, 0.18);
+  --ui-link: #ff9a4d;
+
+  --ui-danger: #ff8f8f;
+  --ui-danger-border: rgba(255, 77, 77, 0.45);
+  --ui-danger-bg: rgba(255, 77, 77, 0.08);
+
+  --ui-radius: 9px;
+  --ui-radius-lg: 14px;
+  --ui-control-height: 42px;
+}
+
+@mixin components {
+  .ui-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  // --- Card ---
+  .ui-card {
+    box-sizing: border-box;
+    padding: 22px;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    box-shadow:
+      0 0 0 1px rgba(255, 122, 26, 0.04),
+      0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  // --- Campo: etichetta sopra, riquadro con icona, input e azione opzionale ---
+  .ui-form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ui-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ui-text-muted);
+  }
+  .ui-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    height: var(--ui-control-height);
+    padding: 0 12px;
+    border-radius: var(--ui-radius);
+    background: var(--ui-input);
+    border: 1px solid var(--ui-border-strong);
+    color: var(--ui-text-muted);
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .ui-field:focus-within {
+    border-color: var(--ui-accent);
+    box-shadow: 0 0 0 3px var(--ui-accent-ring);
+  }
+  .ui-field:has(input.ng-invalid.ng-touched:not(:focus)) {
+    border-color: var(--ui-danger-border);
+  }
+  .ui-field > app-icon {
+    flex: none;
+    opacity: 0.7;
+  }
+  .ui-field input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ui-text);
+    font: inherit;
+    font-size: 14px;
+  }
+  .ui-field input::placeholder {
+    color: var(--ui-text-faint);
+  }
+  // l'autocompletamento del browser non deve colorare il campo di giallo/azzurro
+  .ui-field input:-webkit-autofill {
+    -webkit-text-fill-color: var(--ui-text);
+    box-shadow: 0 0 0 100px var(--ui-input) inset;
+    caret-color: var(--ui-text);
+  }
+  .ui-hint {
+    font-size: 12px;
+    color: var(--ui-text-muted);
+  }
+  .ui-hint--error {
+    color: var(--ui-danger);
+  }
+
+  // --- Scelta a segmenti (radio nativi) ---
+  .ui-segmented {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .ui-segmented > legend {
+    padding: 0;
+    margin-bottom: 6px;
+  }
+  .ui-segmented__options {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 8px;
+  }
+  .ui-segmented__option {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 38px;
+    border-radius: var(--ui-radius);
+    border: 1px solid var(--ui-border-strong);
+    background: var(--ui-input);
+    color: var(--ui-text-muted);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      color 0.15s,
+      background 0.15s;
+  }
+  .ui-segmented__option input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .ui-segmented__option:has(input:checked) {
+    border-color: var(--ui-accent);
+    background: rgba(255, 122, 26, 0.08);
+    color: var(--ui-text-strong);
+  }
+  .ui-segmented__option:has(input:focus-visible) {
+    box-shadow: 0 0 0 3px var(--ui-accent-ring);
+  }
+
+  // --- Bottoni ---
+  .ui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: var(--ui-control-height);
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: var(--ui-radius);
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background 0.15s,
+      opacity 0.15s;
+  }
+  .ui-btn:hover:not(:disabled) {
+    background: var(--ui-accent-hover);
+  }
+  .ui-btn:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
+  }
+  .ui-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .ui-btn--secondary {
+    background: transparent;
+    color: var(--ui-text);
+    border-color: var(--ui-border-strong);
+  }
+  .ui-btn--secondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .ui-btn--block {
+    width: 100%;
+  }
+
+  // --- Link e avvisi ---
+  .ui-link {
+    color: var(--ui-link);
+    text-decoration: none;
+  }
+  .ui-link:hover {
+    text-decoration: underline;
+  }
+  .ui-link:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  .ui-alert {
+    margin: 0;
+    padding: 9px 12px;
+    border-radius: var(--ui-radius);
+    font-size: 13px;
+    line-height: 1.45;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--ui-border-strong);
+    color: var(--ui-text);
+  }
+  .ui-alert--error {
+    background: var(--ui-danger-bg);
+    border-color: var(--ui-danger-border);
+    color: var(--ui-danger);
+  }
+}
