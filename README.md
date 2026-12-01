@@ -50,6 +50,7 @@ Versione minima del backend ([rust_postgre](https://github.com/MassimilianoGasar
 | Client | API minima |
 |---|---|
 | 0.1.x | 0.1.0 |
+| 0.2.x | 0.2.0 |
 
 La versione dell'API pubblicata si legge da `GET /api/health` (campo `version`).
 
