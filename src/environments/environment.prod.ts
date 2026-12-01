@@ -1,7 +1,8 @@
 /**
  * Ambiente di produzione (sostituisce environment.ts in `ng build`): indirizzo pubblico del
- * backend su Render, senza `/` finale. Va aggiornato se il servizio Render ha un altro nome.
+ * backend, senza `/` finale. È il dominio personalizzato collegato al servizio Render
+ * (Render → Settings → Custom Domains).
  */
 export const environment = {
-  apiBaseUrl: 'https://rust-postgre-api.onrender.com',
+  apiBaseUrl: 'https://api.vo2maxxy.com',
 };
