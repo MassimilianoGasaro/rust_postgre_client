@@ -54,10 +54,6 @@ const httpErr = (code: string, status: number) => ({
 });
 
 describe('RequestsPage', () => {
-  afterEach(() => {
-    document.querySelectorAll('.cdk-overlay-container > *').forEach((n) => n.remove());
-  });
-
   it('lists the pending requests with athlete and date and updates the badge count', async () => {
     const ctx = await setup();
     expect(rows(ctx).length).toBe(2);

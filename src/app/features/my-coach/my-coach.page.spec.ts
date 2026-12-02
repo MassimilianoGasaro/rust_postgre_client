@@ -57,10 +57,6 @@ const httpErr = (code: string, status: number) => ({
 });
 
 describe('MyCoachPage', () => {
-  afterEach(() => {
-    document.querySelectorAll('.cdk-overlay-container > *').forEach((n) => n.remove());
-  });
-
   describe('no open link', () => {
     it('shows the request form and no link section', async () => {
       const ctx = await setup([link(1, 'rejected')]);
