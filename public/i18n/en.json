@@ -57,6 +57,8 @@
     "instructionsSingle": "Export the original file of the activity from Garmin Connect or from the COROS app, then upload it here. FIT, GPX and TCX formats are accepted.",
     "instructionsAllTitle": "All your Garmin activities",
     "instructionsAll": "Request a full export of your Garmin account data and upload the ZIP file here as is, without extracting it.",
+    "instructionsCorosTitle": "All your COROS activities",
+    "instructionsCoros": "Request a data export from your COROS account: you will receive a ZIP file with one file per workout. Upload it here as it is, without extracting it.",
     "counts": {
       "imported": {
         "one": "imported",

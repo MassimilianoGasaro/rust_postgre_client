@@ -9,15 +9,13 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse, HttpEvent, HttpEventType } from '@angular/common/http';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Subscription, exhaustMap, map, takeWhile, tap, timer } from 'rxjs';
 import { ImportApi } from '../../core/api/import-api';
 import { errorCodeKey, errorKey } from '../../core/api/errors';
 import { ImportDto, ImportItem } from '../../core/api/models';
 import { dateLocale } from '../../core/format/date-locale';
+import { IconComponent } from '../../shared/icon.component';
 
 /** Estensioni accettate dal backend (ZIP incluso); le altre non vengono caricate. */
 const ALLOWED_EXTENSIONS = ['.fit', '.gpx', '.tcx', '.zip'];
@@ -40,284 +38,391 @@ function uploadErrorKey(err: unknown): string {
 @Component({
   selector: 'app-import-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIconModule, MatProgressBarModule, TranslocoPipe],
+  imports: [IconComponent, TranslocoPipe],
+  host: { class: 'ui-page' },
   styles: `
     :host {
-      display: block;
-      max-width: 900px;
+      max-width: 1100px;
       margin: 0 auto;
     }
-    h1 {
-      margin: 0 0 16px;
-      font: var(--mat-sys-headline-medium);
+    .cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
     }
-    h2 {
-      margin: 0 0 8px;
-      font: var(--mat-sys-title-medium);
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
     }
-    section {
-      margin-bottom: 24px;
+    .ui-h2 {
+      margin-bottom: 10px;
     }
     .drop-zone {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      padding: 24px 16px;
+      padding: 28px 16px;
       text-align: center;
-      border: 2px dashed var(--mat-sys-outline);
+      border: 1.5px dashed var(--ui-border-strong);
       border-radius: 12px;
+      background: radial-gradient(ellipse at top, rgba(255, 122, 26, 0.06), transparent 70%);
+      transition:
+        border-color 0.15s,
+        background 0.15s;
     }
     .drop-zone.dragging {
-      border-color: var(--mat-sys-primary);
-      background: var(--mat-sys-primary-container);
+      border-color: var(--ui-accent);
+      background: rgba(255, 122, 26, 0.08);
+    }
+    .drop-icon {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 122, 26, 0.12);
+      color: var(--ui-accent);
+      --icon-size: 20px;
+    }
+    .drop-hint {
+      font-weight: 500;
+      color: var(--ui-text-strong);
+    }
+    .ui-btn--secondary {
+      height: 36px;
     }
     .hidden-input {
       display: none;
+    }
+    .ui-alert,
+    .ui-progress,
+    .files {
+      margin-top: 12px;
     }
     ul.plain {
       list-style: none;
       margin: 0;
       padding: 0;
     }
-    .file-row {
+    .row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 4px 0;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #1b1d21;
     }
-    .file-name {
+    .row:last-child {
+      border-bottom: 0;
+    }
+    .ext {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 28px;
+      border-radius: 7px;
+      background: #1a1b1f;
+      color: var(--ui-text-muted);
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+    .grow {
       flex: 1;
       min-width: 0;
       overflow-wrap: anywhere;
     }
-    .muted {
-      color: var(--mat-sys-on-surface-variant);
-    }
     .actions {
-      margin-top: 12px;
-    }
-    .error {
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: var(--mat-sys-error-container);
-      color: var(--mat-sys-on-error-container);
-    }
-    .notice {
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: var(--mat-sys-secondary-container);
-      color: var(--mat-sys-on-secondary-container);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    th,
-    td {
-      padding: 8px;
-      text-align: left;
-      border-bottom: 1px solid var(--mat-sys-outline-variant);
-    }
-    .card {
-      padding: 12px;
-      margin-bottom: 8px;
-      border: 1px solid var(--mat-sys-outline-variant);
-      border-radius: 12px;
-    }
-    .card .name {
-      font: var(--mat-sys-label-large);
-      overflow-wrap: anywhere;
-    }
-    .summary {
-      margin: 8px 0;
-      font: var(--mat-sys-label-large);
-    }
-    .recent-row {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 4px 0;
-      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
     }
-    .instructions p {
-      margin: 0 0 12px;
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 10px;
+    }
+    .count {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-bg);
+      font-size: 12.5px;
+      color: var(--ui-text-muted);
+    }
+    .count b {
+      margin-right: 4px;
+      font-size: 15px;
+      color: var(--ui-text-strong);
+    }
+    .results .ui-h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .table-panel {
+      padding: 4px 6px;
+      overflow-x: auto;
+    }
+    .card {
+      margin-bottom: 8px;
+    }
+    .card .name {
+      margin-bottom: 6px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
     }
     .instructions h3 {
-      margin: 0 0 4px;
-      font: var(--mat-sys-label-large);
+      margin: 12px 0 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ui-text);
+    }
+    .instructions p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ui-text-muted);
+    }
+    .follow {
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    @media (max-width: 900px) {
+      .cols {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
   `,
   template: `
-    <h1>{{ 'import.title' | transloco }}</h1>
+    <h1 class="ui-h1">{{ 'import.title' | transloco }}</h1>
 
-    <section>
-      <div
-        class="drop-zone"
-        data-testid="drop-zone"
-        [class.dragging]="dragging()"
-        (dragover)="onDragOver($event)"
-        (dragleave)="dragging.set(false)"
-        (drop)="onDrop($event)"
-      >
-        <span>{{ 'import.dropHint' | transloco }}</span>
-        <span class="muted">{{ 'import.dropOr' | transloco }}</span>
-        <button mat-stroked-button type="button" data-testid="choose" (click)="fileInput.click()">
-          <mat-icon>attach_file</mat-icon>
-          {{ 'import.chooseFiles' | transloco }}
-        </button>
-        <input
-          #fileInput
-          class="hidden-input"
-          data-testid="file-input"
-          type="file"
-          multiple
-          accept=".fit,.gpx,.tcx,.zip"
-          (change)="onFilesChosen(fileInput)"
-        />
-      </div>
+    <div class="cols">
+      <div class="stack">
+        <section class="ui-panel">
+          <div
+            class="drop-zone"
+            data-testid="drop-zone"
+            [class.dragging]="dragging()"
+            (dragover)="onDragOver($event)"
+            (dragleave)="dragging.set(false)"
+            (drop)="onDrop($event)"
+          >
+            <span class="drop-icon"><app-icon name="upload" /></span>
+            <span class="drop-hint">{{ 'import.dropHint' | transloco }}</span>
+            <span class="ui-muted">{{ 'import.dropOr' | transloco }}</span>
+            <button
+              class="ui-btn ui-btn--secondary"
+              type="button"
+              data-testid="choose"
+              (click)="fileInput.click()"
+            >
+              {{ 'import.chooseFiles' | transloco }}
+            </button>
+            <input
+              #fileInput
+              class="hidden-input"
+              data-testid="file-input"
+              type="file"
+              multiple
+              accept=".fit,.gpx,.tcx,.zip"
+              (change)="onFilesChosen(fileInput)"
+            />
+          </div>
 
-      @if (skipped().length > 0) {
-        <p class="notice" data-testid="skipped">
-          {{ 'import.skippedTitle' | transloco }}: {{ skipped().join(', ') }}
-        </p>
-      }
-
-      @if (selected().length > 0) {
-        <h2>{{ 'import.selectedTitle' | transloco }}</h2>
-        <ul class="plain" data-testid="selected">
-          @for (f of selected(); track $index) {
-            <li class="file-row">
-              <span class="file-name">{{ f.name }}</span>
-              <span class="muted">{{ sizeLabel(f.size) }}</span>
-              <button
-                mat-icon-button
-                type="button"
-                [attr.data-testid]="'remove-' + $index"
-                [attr.aria-label]="'import.remove' | transloco"
-                [disabled]="uploading()"
-                (click)="remove($index)"
-              >
-                <mat-icon>close</mat-icon>
-              </button>
-            </li>
+          @if (skipped().length > 0) {
+            <p class="ui-alert ui-alert--warn" data-testid="skipped">
+              {{ 'import.skippedTitle' | transloco }}: {{ skipped().join(', ') }}
+            </p>
           }
-        </ul>
-      }
 
-      @if (error(); as key) {
-        <p class="error" role="alert" data-testid="error">{{ key | transloco }}</p>
-      }
-
-      @if (uploading()) {
-        <mat-progress-bar
-          data-testid="progress"
-          [mode]="progressKnown() ? 'determinate' : 'indeterminate'"
-          [value]="progress()"
-          [attr.aria-label]="'import.uploading' | transloco"
-        />
-      }
-
-      <div class="actions">
-        <button
-          mat-flat-button
-          type="button"
-          data-testid="upload"
-          [disabled]="!canUpload()"
-          (click)="upload()"
-        >
-          {{ (uploading() ? 'import.uploading' : 'import.upload') | transloco }}
-        </button>
-      </div>
-    </section>
-
-    @if (current(); as imp) {
-      <section data-testid="results">
-        <h2>
-          {{ 'import.resultsTitle' | transloco }} —
-          {{ 'import.status.' + imp.status | transloco }}
-        </h2>
-        @if (items().length === 0) {
-          @if (imp.status === 'processing') {
-            <p class="muted">{{ 'import.processingNote' | transloco }}</p>
-          }
-        } @else if (handset()) {
-          @for (item of items(); track $index) {
-            <div class="card" data-testid="result-card">
-              <div class="name">{{ item.filename }}</div>
-              <div>{{ 'import.status.' + item.status | transloco }}</div>
-              @if (noteKey(item); as key) {
-                <div class="muted">{{ key | transloco }}</div>
-              }
+          @if (selected().length > 0) {
+            <div class="files">
+              <h2 class="ui-h2">{{ 'import.selectedTitle' | transloco }}</h2>
+              <ul class="plain" data-testid="selected">
+                @for (f of selected(); track $index) {
+                  <li class="row">
+                    <span class="ext" aria-hidden="true">{{ extLabel(f.name) }}</span>
+                    <span class="grow">{{ f.name }}</span>
+                    <span class="ui-muted">{{ sizeLabel(f.size) }}</span>
+                    <button
+                      class="ui-icon-btn"
+                      type="button"
+                      [attr.data-testid]="'remove-' + $index"
+                      [attr.aria-label]="'import.remove' | transloco"
+                      [disabled]="uploading()"
+                      (click)="remove($index)"
+                    >
+                      <app-icon name="close" />
+                    </button>
+                  </li>
+                }
+              </ul>
             </div>
           }
-        } @else {
-          <table>
-            <thead>
-              <tr>
-                <th>{{ 'import.columns.file' | transloco }}</th>
-                <th>{{ 'import.columns.status' | transloco }}</th>
-                <th>{{ 'import.columns.note' | transloco }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of items(); track $index) {
-                <tr>
-                  <td>{{ item.filename }}</td>
-                  <td>{{ 'import.status.' + item.status | transloco }}</td>
-                  <td>
-                    @if (noteKey(item); as key) {
-                      {{ key | transloco }}
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        }
-        @if (summary(); as s) {
-          <p class="summary" data-testid="summary">
-            {{ s.imported }} {{ s.importedKey | transloco }}, {{ s.duplicates }}
-            {{ s.duplicatesKey | transloco }}, {{ s.failed }} {{ s.failedKey | transloco }}
-          </p>
-        }
-      </section>
-    }
 
-    <section data-testid="recent">
-      <h2>{{ 'import.recentTitle' | transloco }}</h2>
-      @if (recent().length === 0) {
-        <p class="muted">{{ 'import.recentEmpty' | transloco }}</p>
-      } @else {
-        <ul class="plain">
-          @for (r of recent(); track r.id) {
-            <li class="recent-row" data-testid="recent-row">
-              <span>{{ 'import.recentNumber' | transloco: { id: r.id } }}</span>
-              <span class="muted">{{ dateLabel(r.created_at) }}</span>
-              <span>{{ 'import.status.' + r.status | transloco }}</span>
-              @if (r.status === 'processing' && followedId() !== r.id) {
-                <button
-                  mat-button
-                  type="button"
-                  [attr.data-testid]="'follow-' + r.id"
-                  (click)="follow(r.id)"
-                >
-                  {{ 'import.follow' | transloco }}
-                </button>
-              }
-            </li>
+          @if (error(); as key) {
+            <p class="ui-alert ui-alert--error" role="alert" data-testid="error">
+              {{ key | transloco }}
+            </p>
           }
-        </ul>
-      }
-    </section>
 
-    <section class="instructions" data-testid="instructions">
-      <h2>{{ 'import.instructionsTitle' | transloco }}</h2>
-      <h3>{{ 'import.instructionsSingleTitle' | transloco }}</h3>
-      <p>{{ 'import.instructionsSingle' | transloco }}</p>
-      <h3>{{ 'import.instructionsAllTitle' | transloco }}</h3>
-      <p>{{ 'import.instructionsAll' | transloco }}</p>
-    </section>
+          @if (uploading()) {
+            <div
+              class="ui-progress"
+              role="progressbar"
+              data-testid="progress"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [class.ui-progress--determinate]="progressKnown()"
+              [style.--value]="progress() + '%'"
+              [attr.aria-valuenow]="progressKnown() ? progress() : null"
+              [attr.aria-label]="'import.uploading' | transloco"
+            ></div>
+          }
+
+          <div class="actions">
+            <span class="ui-muted">
+              @if (uploading() && progressKnown()) {
+                {{ progress() }}%
+              }
+            </span>
+            <button
+              class="ui-btn"
+              type="button"
+              data-testid="upload"
+              [disabled]="!canUpload()"
+              (click)="upload()"
+            >
+              {{ (uploading() ? 'import.uploading' : 'import.upload') | transloco }}
+            </button>
+          </div>
+        </section>
+
+        @if (current(); as imp) {
+          <section class="results" data-testid="results">
+            <h2 class="ui-h2">
+              {{ 'import.resultsTitle' | transloco }}
+              <span [class]="pillClass(imp.status)">{{
+                'import.status.' + imp.status | transloco
+              }}</span>
+            </h2>
+            @if (summary(); as s) {
+              <p class="summary" data-testid="summary">
+                <span class="count"
+                  ><b>{{ s.imported }}</b> {{ s.importedKey | transloco }}</span
+                >
+                <span class="count"
+                  ><b>{{ s.duplicates }}</b> {{ s.duplicatesKey | transloco }}</span
+                >
+                <span class="count"
+                  ><b>{{ s.failed }}</b> {{ s.failedKey | transloco }}</span
+                >
+              </p>
+            }
+            @if (items().length === 0) {
+              @if (imp.status === 'processing') {
+                <p class="ui-muted">{{ 'import.processingNote' | transloco }}</p>
+              }
+            } @else if (handset()) {
+              @for (item of items(); track $index) {
+                <div class="ui-panel card" data-testid="result-card">
+                  <div class="name">{{ item.filename }}</div>
+                  <span [class]="pillClass(item.status)">{{
+                    'import.status.' + item.status | transloco
+                  }}</span>
+                  @if (noteKey(item); as key) {
+                    <p class="ui-muted">{{ key | transloco }}</p>
+                  }
+                </div>
+              }
+            } @else {
+              <div class="ui-panel table-panel">
+                <table class="ui-table">
+                  <thead>
+                    <tr>
+                      <th>{{ 'import.columns.file' | transloco }}</th>
+                      <th>{{ 'import.columns.status' | transloco }}</th>
+                      <th>{{ 'import.columns.note' | transloco }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (item of items(); track $index) {
+                      <tr>
+                        <td>{{ item.filename }}</td>
+                        <td>
+                          <span [class]="pillClass(item.status)">{{
+                            'import.status.' + item.status | transloco
+                          }}</span>
+                        </td>
+                        <td>
+                          @if (noteKey(item); as key) {
+                            <span class="ui-muted">{{ key | transloco }}</span>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+        }
+      </div>
+
+      <div class="stack">
+        <section class="ui-panel" data-testid="recent">
+          <h2 class="ui-h2">{{ 'import.recentTitle' | transloco }}</h2>
+          @if (recent().length === 0) {
+            <p class="ui-muted">{{ 'import.recentEmpty' | transloco }}</p>
+          } @else {
+            <ul class="plain">
+              @for (r of recent(); track r.id) {
+                <li class="row" data-testid="recent-row">
+                  <span class="grow">
+                    {{ 'import.recentNumber' | transloco: { id: r.id } }}
+                    <span class="ui-muted"><br />{{ dateLabel(r.created_at) }}</span>
+                  </span>
+                  <span [class]="pillClass(r.status)">{{
+                    'import.status.' + r.status | transloco
+                  }}</span>
+                  @if (r.status === 'processing' && followedId() !== r.id) {
+                    <button
+                      class="ui-link follow"
+                      type="button"
+                      [attr.data-testid]="'follow-' + r.id"
+                      (click)="follow(r.id)"
+                    >
+                      {{ 'import.follow' | transloco }}
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <section class="ui-panel instructions" data-testid="instructions">
+          <h2 class="ui-h2">{{ 'import.instructionsTitle' | transloco }}</h2>
+          <h3>{{ 'import.instructionsSingleTitle' | transloco }}</h3>
+          <p>{{ 'import.instructionsSingle' | transloco }}</p>
+          <h3>{{ 'import.instructionsAllTitle' | transloco }}</h3>
+          <p>{{ 'import.instructionsAll' | transloco }}</p>
+          <h3>{{ 'import.instructionsCorosTitle' | transloco }}</h3>
+          <p>{{ 'import.instructionsCoros' | transloco }}</p>
+        </section>
+      </div>
+    </div>
   `,
 })
 export class ImportPage {
@@ -450,6 +555,27 @@ export class ImportPage {
     if (item.status === 'failed') return errorCodeKey(item.error_code);
     if (item.status === 'duplicate') return 'import.duplicateNote';
     return null;
+  }
+
+  /** Sigla del formato mostrata accanto al nome (FIT, GPX, TCX, ZIP). */
+  protected extLabel(name: string): string {
+    return name.slice(name.lastIndexOf('.') + 1).toUpperCase();
+  }
+
+  /** Colore dell'etichetta di stato: verde riuscito, arancione in corso, rosso fallito. */
+  protected pillClass(status: ImportDto['status'] | ImportItem['status']): string {
+    switch (status) {
+      case 'completed':
+      case 'imported':
+        return 'ui-pill ui-pill--ok';
+      case 'processing':
+      case 'pending':
+        return 'ui-pill ui-pill--busy';
+      case 'failed':
+        return 'ui-pill ui-pill--error';
+      default:
+        return 'ui-pill';
+    }
   }
 
   protected sizeLabel(bytes: number): string {
