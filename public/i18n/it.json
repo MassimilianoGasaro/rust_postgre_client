@@ -295,6 +295,7 @@
     "loading": "Caricamento in corso…",
     "request": {
       "title": "Collegati a un allenatore",
+      "hint": "Il tuo allenatore potrà vedere le tue attività e la tua dashboard, in sola lettura.",
       "label": "Email o nome utente dell'allenatore",
       "send": "Invia richiesta"
     },
@@ -305,7 +306,8 @@
     },
     "active": {
       "title": "Il tuo allenatore",
-      "text": "{{coach}} ti segue dal {{date}}.",
+      "since": "Ti segue dal {{date}}",
+      "hint": "Vede le tue attività in sola lettura. Puoi togliergli l'accesso quando vuoi.",
       "revoke": "Revoca accesso",
       "revokeTitle": "Revoca accesso",
       "revokeMessage": "L'allenatore non potrà più vedere i tuoi dati. Vuoi continuare?"

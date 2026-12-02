@@ -295,6 +295,7 @@
     "loading": "Loading…",
     "request": {
       "title": "Connect to a coach",
+      "hint": "Your coach will be able to see your activities and your dashboard, read-only.",
       "label": "Coach's email or username",
       "send": "Send request"
     },
@@ -305,7 +306,8 @@
     },
     "active": {
       "title": "Your coach",
-      "text": "{{coach}} has been following you since {{date}}.",
+      "since": "Following you since {{date}}",
+      "hint": "They see your activities read-only. You can remove their access at any time.",
       "revoke": "Revoke access",
       "revokeTitle": "Revoke access",
       "revokeMessage": "The coach will no longer be able to see your data. Do you want to continue?"

@@ -5,20 +5,18 @@ import {
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Observable, finalize } from 'rxjs';
 import { errorKey } from '../../core/api/errors';
 import { CoachLink } from '../../core/api/models';
 import { CoachLinkApi } from '../../core/api/coach-link-api';
 import { mediumDate } from '../../core/format/medium-date';
-import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-dialog.component';
+import { ConfirmModalComponent } from '../../shared/confirm-modal.component';
+import { IconComponent } from '../../shared/icon.component';
 
 /** Data di chiusura (o, in mancanza, di risposta/richiesta) per ordinare lo storico. */
 const closedAt = (l: CoachLink) => l.ended_at ?? l.responded_at ?? l.requested_at;
@@ -26,41 +24,68 @@ const closedAt = (l: CoachLink) => l.ended_at ?? l.responded_at ?? l.requested_a
 @Component({
   selector: 'app-my-coach-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ReactiveFormsModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
-    TranslocoPipe,
-  ],
+  imports: [ReactiveFormsModule, IconComponent, ConfirmModalComponent, TranslocoPipe],
+  host: { class: 'ui-page' },
   styles: `
     :host {
-      display: block;
       max-width: 720px;
       margin: 0 auto;
     }
-    h1 {
-      margin: 0 0 16px;
-      font: var(--mat-sys-headline-medium);
+    .ui-panel {
+      margin-bottom: 12px;
+      padding: 16px 18px;
     }
-    h2 {
-      margin: 0 0 12px;
-      font: var(--mat-sys-title-medium);
+    .ui-alert,
+    .ui-progress {
+      margin-bottom: 12px;
     }
-    section {
-      margin-bottom: 24px;
+    .text {
+      margin: 6px 0 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ui-text-muted);
     }
-    form {
+    .request {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
-      gap: 0 12px;
+      gap: 8px;
     }
-    mat-form-field {
-      flex: 1 1 260px;
+    .request .ui-field {
+      flex: 1 1 240px;
     }
-    .error {
-      color: var(--mat-sys-error);
+    .coach {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 122, 26, 0.15);
+      color: var(--ui-accent);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .avatar.active {
+      background: rgba(74, 222, 128, 0.12);
+      color: #4ade80;
+    }
+    .name {
+      margin-bottom: 3px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ui-text-strong);
+    }
+    .revoke {
+      border-color: rgba(229, 72, 77, 0.55);
+      color: var(--ui-danger);
+    }
+    .ui-h2 {
+      margin-bottom: 8px;
     }
     ul {
       margin: 0;
@@ -70,39 +95,58 @@ const closedAt = (l: CoachLink) => l.ended_at ?? l.responded_at ?? l.requested_a
     li {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      gap: 4px 16px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--mat-sys-outline-variant);
+      gap: 4px 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid #1b1d21;
     }
-    .meta {
-      color: var(--mat-sys-on-surface-variant);
+    li:last-child {
+      border-bottom: 0;
+    }
+    .date {
+      margin-left: 8px;
+      font-size: 12px;
+      color: var(--ui-text-faint);
     }
   `,
   template: `
-    <h1>{{ 'myCoach.title' | transloco }}</h1>
+    <h1 class="ui-h1">{{ 'myCoach.title' | transloco }}</h1>
 
     @if (error()) {
-      <p class="error" role="alert" data-testid="error">{{ error()! | transloco }}</p>
+      <p class="ui-alert ui-alert--error" role="alert" data-testid="error">
+        {{ error()! | transloco }}
+      </p>
     }
 
     @if (links() === null) {
       @if (!error()) {
-        <p>{{ 'myCoach.loading' | transloco }}</p>
+        <div
+          class="ui-progress"
+          role="progressbar"
+          [attr.aria-label]="'myCoach.loading' | transloco"
+        ></div>
       }
     } @else {
       @if (current(); as link) {
         @if (link.status === 'pending') {
-          <section data-testid="pending">
-            <h2>{{ 'myCoach.pending.title' | transloco }}</h2>
-            <p>
+          <section class="ui-panel" data-testid="pending">
+            <h2 class="ui-sr-only">{{ 'myCoach.pending.title' | transloco }}</h2>
+            <div class="coach">
+              <span class="avatar" aria-hidden="true">{{ link.coach.username.charAt(0) }}</span>
+              <div>
+                <div class="name">{{ link.coach.username }}</div>
+                <span class="ui-pill ui-pill--busy">{{ 'myCoach.pending.title' | transloco }}</span>
+              </div>
+            </div>
+            <p class="text">
               {{
                 'myCoach.pending.text'
                   | transloco: { coach: link.coach.username, date: date(link.requested_at) }
               }}
             </p>
             <button
-              mat-stroked-button
+              class="ui-btn ui-btn--secondary"
               type="button"
               data-testid="cancel-request"
               [disabled]="busy()"
@@ -112,20 +156,23 @@ const closedAt = (l: CoachLink) => l.ended_at ?? l.responded_at ?? l.requested_a
             </button>
           </section>
         } @else {
-          <section data-testid="active">
-            <h2>{{ 'myCoach.active.title' | transloco }}</h2>
-            <p>
-              {{
-                'myCoach.active.text'
-                  | transloco
-                    : {
-                        coach: link.coach.username,
-                        date: date(link.responded_at ?? link.requested_at),
-                      }
-              }}
-            </p>
+          <section class="ui-panel" data-testid="active">
+            <h2 class="ui-sr-only">{{ 'myCoach.active.title' | transloco }}</h2>
+            <div class="coach">
+              <span class="avatar active" aria-hidden="true">{{
+                link.coach.username.charAt(0)
+              }}</span>
+              <div>
+                <div class="name">{{ link.coach.username }}</div>
+                <span class="ui-pill ui-pill--ok">{{
+                  'myCoach.active.since'
+                    | transloco: { date: date(link.responded_at ?? link.requested_at) }
+                }}</span>
+              </div>
+            </div>
+            <p class="text">{{ 'myCoach.active.hint' | transloco }}</p>
             <button
-              mat-stroked-button
+              class="ui-btn ui-btn--secondary revoke"
               type="button"
               data-testid="revoke"
               [disabled]="busy()"
@@ -136,21 +183,26 @@ const closedAt = (l: CoachLink) => l.ended_at ?? l.responded_at ?? l.requested_a
           </section>
         }
       } @else {
-        <section>
-          <h2>{{ 'myCoach.request.title' | transloco }}</h2>
-          <form (submit)="$event.preventDefault(); request()">
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'myCoach.request.label' | transloco }}</mat-label>
+        <section class="ui-panel">
+          <h2 class="ui-h2">{{ 'myCoach.request.title' | transloco }}</h2>
+          <p class="text">{{ 'myCoach.request.hint' | transloco }}</p>
+          <form class="request" (submit)="$event.preventDefault(); request()">
+            <label class="ui-sr-only" for="coach-input">{{
+              'myCoach.request.label' | transloco
+            }}</label>
+            <div class="ui-field">
+              <app-icon name="user" />
               <input
-                matInput
+                id="coach-input"
                 type="text"
                 autocomplete="off"
                 data-testid="coach-input"
+                [placeholder]="'myCoach.request.label' | transloco"
                 [formControl]="coach"
               />
-            </mat-form-field>
+            </div>
             <button
-              mat-flat-button
+              class="ui-btn"
               type="submit"
               data-testid="send"
               [disabled]="coach.value.trim() === '' || busy()"
@@ -162,28 +214,37 @@ const closedAt = (l: CoachLink) => l.ended_at ?? l.responded_at ?? l.requested_a
       }
 
       @if (history().length > 0) {
-        <section data-testid="history">
-          <h2>{{ 'myCoach.history.title' | transloco }}</h2>
+        <section class="ui-panel" data-testid="history">
+          <h2 class="ui-h2">{{ 'myCoach.history.title' | transloco }}</h2>
           <ul>
             @for (link of history(); track link.id) {
               <li data-testid="history-item">
-                <span>{{ link.coach.username }}</span>
-                <span class="meta">
-                  {{ 'myCoach.status.' + link.status | transloco }} · {{ date(closedDate(link)) }}
-                </span>
+                <span
+                  >{{ link.coach.username }}
+                  <span class="date">{{ date(closedDate(link)) }}</span></span
+                >
+                <span class="ui-pill" [class.ui-pill--error]="link.status === 'rejected'">{{
+                  'myCoach.status.' + link.status | transloco
+                }}</span>
               </li>
             }
           </ul>
         </section>
       }
     }
+
+    <app-confirm-modal
+      title="myCoach.active.revokeTitle"
+      message="myCoach.active.revokeMessage"
+      confirm="myCoach.active.revoke"
+    />
   `,
 })
 export class MyCoachPage {
   private readonly api = inject(CoachLinkApi);
-  private readonly dialog = inject(MatDialog);
   private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly confirm = viewChild.required(ConfirmModalComponent);
 
   private readonly lang = toSignal(this.transloco.langChanges$, {
     initialValue: this.transloco.getActiveLang(),
@@ -226,19 +287,8 @@ export class MyCoachPage {
     this.run(this.api.cancel(link.id));
   }
 
-  protected confirmRevoke(link: CoachLink): void {
-    this.dialog
-      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
-        data: {
-          title: 'myCoach.active.revokeTitle',
-          message: 'myCoach.active.revokeMessage',
-          confirm: 'myCoach.active.revoke',
-        },
-      })
-      .afterClosed()
-      .subscribe((confirmed) => {
-        if (confirmed === true && !this.busy()) this.run(this.api.revoke(link.id));
-      });
+  protected async confirmRevoke(link: CoachLink): Promise<void> {
+    if ((await this.confirm().ask()) && !this.busy()) this.run(this.api.revoke(link.id));
   }
 
   /**
