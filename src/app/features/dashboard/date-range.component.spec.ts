@@ -52,80 +52,80 @@ describe('DateRangeComponent', () => {
     expect(host.range()).toEqual(expected);
   });
 
-  it('shows the custom picker for a value that matches no preset', () => {
+  const start = (el: HTMLElement) =>
+    el.querySelector<HTMLInputElement>('[data-testid="range-start"]');
+  const end = (el: HTMLElement) => el.querySelector<HTMLInputElement>('[data-testid="range-end"]');
+
+  it('shows the custom date fields for a value that matches no preset', () => {
     const { el } = setup({ from: '2026-01-01', to: '2026-02-01' });
     expect(pressed(el)).toEqual(['preset-custom']);
-    expect(el.querySelector('mat-date-range-input')).not.toBeNull();
+    expect(start(el)!.value).toBe('2026-01-01');
+    expect(end(el)!.value).toBe('2026-02-01');
+    expect(start(el)!.type).toBe('date');
   });
 
-  it('hides the custom picker when a preset is active', () => {
+  it('hides the custom date fields when a preset is active', () => {
     const { el } = setup({ from: '2026-11-16', to: '2026-11-22' });
     expect(pressed(el)).toEqual(['preset-7d']);
-    expect(el.querySelector('mat-date-range-input')).toBeNull();
+    expect(start(el)).toBeNull();
   });
 
-  it('keeps the current range and opens the picker when choosing custom', () => {
+  it('keeps the current range and shows the date fields when choosing custom', () => {
     const { host, el, click } = setup({ from: '2026-11-16', to: '2026-11-22' });
     click('preset-custom');
     expect(host.range()).toEqual({ from: '2026-11-16', to: '2026-11-22' });
-    expect(el.querySelector('mat-date-range-input')).not.toBeNull();
+    expect(start(el)!.value).toBe('2026-11-16');
     expect(pressed(el)).toEqual(['preset-custom']);
   });
 
-  /** Digita una data nel formato del locale attivo (it) e notifica il cambio. */
-  const type = (input: HTMLInputElement, value: string) => {
+  it('limits the native fields to 1900..2200 and labels them', () => {
+    const { el, click } = setup({ from: '2026-11-16', to: '2026-11-22' });
+    click('preset-custom');
+    expect(start(el)!.min).toBe('1900-01-01');
+    expect(end(el)!.max).toBe('2200-12-31');
+    expect(start(el)!.getAttribute('aria-label')).toBeTruthy();
+  });
+
+  /** Il campo nativo espone sempre il valore ISO (yyyy-mm-dd). */
+  const pick = (input: HTMLInputElement, value: string) => {
     input.value = value;
-    input.dispatchEvent(new Event('input'));
     input.dispatchEvent(new Event('change'));
   };
 
-  it('emits an ISO range (no UTC shift) once both custom dates are picked', () => {
+  it('emits the ISO range (no UTC shift) once both custom dates are valid', () => {
     const { host, el, fixture, click } = setup({ from: '2026-11-16', to: '2026-11-22' });
     click('preset-custom');
-    const [start, end] = Array.from(
-      el.querySelectorAll<HTMLInputElement>('mat-date-range-input input'),
-    );
-    type(start, '02/01/2026');
-    type(end, '20/01/2026');
+    pick(start(el)!, '2026-01-02');
+    fixture.detectChanges();
+    pick(end(el)!, '2026-01-20');
     fixture.detectChanges();
     expect(host.range()).toEqual({ from: '2026-01-02', to: '2026-01-20' });
+    expect(pressed(el)).toEqual(['preset-custom']);
   });
 
-  it('with an existing range, changing the start alone emits nothing; setting the end emits once', () => {
+  it('changing only the start keeps the end and applies the new range', () => {
     const { host, el, fixture, click } = setup({ from: '2026-11-16', to: '2026-11-22' });
     click('preset-custom');
-    const [start, end] = Array.from(
-      el.querySelectorAll<HTMLInputElement>('mat-date-range-input input'),
-    );
-    const before = host.range();
-    type(start, '02/01/2026');
+    pick(start(el)!, '2026-11-01');
     fixture.detectChanges();
-    // metà selezione: nessun intervallo applicato (niente ricarica né URL riscritto)
-    expect(host.range()).toBe(before);
-    type(end, '20/01/2026');
-    fixture.detectChanges();
-    expect(host.range()).toEqual({ from: '2026-01-02', to: '2026-01-20' });
+    expect(host.range()).toEqual({ from: '2026-11-01', to: '2026-11-22' });
   });
 
   it('does not emit a range whose end precedes its start', () => {
     const { host, el, click } = setup({ from: '2026-11-16', to: '2026-11-22' });
     click('preset-custom');
-    const [start, end] = Array.from(
-      el.querySelectorAll<HTMLInputElement>('mat-date-range-input input'),
-    );
-    type(start, '25/12/2026');
-    type(end, '20/12/2026');
+    pick(start(el)!, '2026-12-25');
+    pick(end(el)!, '2026-12-20');
     expect(host.range()).toEqual({ from: '2026-11-16', to: '2026-11-22' });
   });
 
-  it('does not emit dates outside 1900..2200', () => {
+  it('does not emit dates outside 1900..2200 or a cleared field', () => {
     const { host, el, click } = setup({ from: '2026-11-16', to: '2026-11-22' });
     click('preset-custom');
-    const [start, end] = Array.from(
-      el.querySelectorAll<HTMLInputElement>('mat-date-range-input input'),
-    );
-    type(start, '01/01/1850');
-    type(end, '01/01/2026');
+    pick(start(el)!, '1850-01-01');
+    pick(end(el)!, '2026-01-01');
+    expect(host.range()).toEqual({ from: '2026-11-16', to: '2026-11-22' });
+    pick(start(el)!, '');
     expect(host.range()).toEqual({ from: '2026-11-16', to: '2026-11-22' });
   });
 });

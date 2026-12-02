@@ -19,11 +19,11 @@ import {
   splitByTime,
 } from './fitness-metrics';
 
-const PRIMARY = '#1f6feb';
-const POINT = 'rgba(31, 111, 235, 0.45)';
-/** Rampa sequenziale (un solo tono, chiaro -> scuro): periodo più vecchio -> più recente. */
-const PERIOD_RAMP = ['#9ec5fe', '#5b9bf5', '#0b4fb3'];
-const ENDURANCE = '#12a594';
+const PRIMARY = '#ff7a1a';
+const POINT = 'rgba(255, 122, 26, 0.45)';
+/** Rampa sequenziale su sfondo scuro (tenue -> acceso): periodo più vecchio -> più recente. */
+const PERIOD_RAMP = ['#6b3a17', '#b85a1c', '#ff8f3d'];
+const ENDURANCE = '#2dd4bf';
 
 const duration = new DurationPipe();
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -114,6 +114,8 @@ export function efficiencyOption(
       type: 'value',
       scale: true,
       name: ctx.t('dashboard.fitness.axis.efficiency'),
+      // nome lungo: parte dall'asse verso destra, altrimenti a sinistra viene tagliato
+      nameTextStyle: { align: 'left' },
       splitLine: { lineStyle: { opacity: 0.4 } },
     },
     series: [
@@ -150,7 +152,7 @@ export function paceHrOption(
     type: 'scatter',
     name: names[i],
     symbolSize: 9,
-    itemStyle: { color: PERIOD_RAMP[i], borderColor: '#fff', borderWidth: 1 },
+    itemStyle: { color: PERIOD_RAMP[i], borderColor: '#0b0c0e', borderWidth: 1 },
     data: group.map((p) => [Math.round(p.hr), round(metricValue(p.speedMps, metric), 2)]),
   }));
   const trends = groups.flatMap((group, i) => {
@@ -179,7 +181,8 @@ export function paceHrOption(
       enabled: true,
       label: { description: ctx.t(`dashboard.fitness.paceHr.title.${metric}`) },
     },
-    grid: { left: 8, right: 16, top: 32, bottom: 32, containLabel: true },
+    // sotto le etichette dell'asse servono il titolo "FC media" e, più in basso, la legenda
+    grid: { left: 8, right: 16, top: 32, bottom: 56, containLabel: true },
     legend: { bottom: 0, data: names },
     tooltip: {
       trigger: 'item',
@@ -197,7 +200,7 @@ export function paceHrOption(
       scale: true,
       name: ctx.t('dashboard.fitness.axis.hr'),
       nameLocation: 'middle',
-      nameGap: 24,
+      nameGap: 30,
     },
     yAxis: metricAxis(metric, ctx),
     series: [...scatter, ...trends],

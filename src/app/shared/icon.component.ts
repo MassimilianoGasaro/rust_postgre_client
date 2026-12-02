@@ -13,7 +13,10 @@ export type IconName =
   | 'logout'
   | 'menu'
   | 'close'
-  | 'chevrons';
+  | 'chevrons'
+  | 'trash'
+  | 'chevron-left'
+  | 'chevron-right';
 
 /** Icone SVG in linea (tratto `currentColor`): sostituiscono il font Material Icons. */
 @Component({
@@ -94,6 +97,17 @@ export type IconName =
         }
         @case ('close') {
           <svg:path d="M18 6 6 18M6 6l12 12" />
+        }
+        @case ('trash') {
+          <svg:path d="M3 6h18" />
+          <svg:path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          <svg:path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+        }
+        @case ('chevron-left') {
+          <svg:path d="m15 18-6-6 6-6" />
+        }
+        @case ('chevron-right') {
+          <svg:path d="m9 18 6-6-6-6" />
         }
         @case ('chevrons') {
           <svg:path d="m7 15 5 5 5-5" />
