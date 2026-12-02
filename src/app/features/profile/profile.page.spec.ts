@@ -7,7 +7,6 @@ import { ProfilePage } from './profile.page';
 import { AuthService } from '../../core/auth/auth.service';
 import { Me, Role } from '../../core/api/models';
 import { translocoTesting } from '../../testing';
-import enJson from '../../../../public/i18n/en.json';
 import itJson from '../../../../public/i18n/it.json';
 
 const me = (role: Role = 'athlete', profile: Partial<Me['profile']> = {}): Me => ({
@@ -76,7 +75,7 @@ function choose(ctx: Ctx, testId: string, value: string) {
   ctx.fixture.detectChanges();
 }
 
-/** Il messaggio d'errore di Material compare solo dopo che il campo è stato toccato. */
+/** Il messaggio d'errore compare solo dopo che il campo è stato toccato. */
 function touch(ctx: Ctx, testId: string) {
   q<HTMLInputElement>(testId, ctx.el)!.dispatchEvent(new Event('blur'));
   ctx.fixture.detectChanges();
@@ -92,10 +91,6 @@ function submit(ctx: Ctx) {
 const patchReq = (ctx: Ctx) => ctx.ctrl.expectOne({ method: 'PATCH', url: '/api/users/me' });
 
 describe('ProfilePage', () => {
-  afterEach(() => {
-    document.querySelectorAll('.cdk-overlay-container > *').forEach((n) => n.remove());
-  });
-
   it('loads the profile into the form', async () => {
     const ctx = await setup();
     expect(q<HTMLInputElement>('email', ctx.el)!.value).toBe('a@b.it');
@@ -127,19 +122,25 @@ describe('ProfilePage', () => {
     expect(fixture.nativeElement.textContent).toContain(itJson.errors.INTERNAL);
   });
 
-  it('the birth date calendar toggle is labelled in the active language', async () => {
+  it('the birth date is a native date field limited to 1900..today', async () => {
     const ctx = await setup();
-    const label = () =>
-      ctx.el.querySelector('mat-datepicker-toggle button')!.getAttribute('aria-label');
-    await vi.waitFor(() => {
-      ctx.fixture.detectChanges();
-      expect(label()).toBe(itJson.datepicker.open);
-    });
-    TestBed.inject(TranslocoService).setActiveLang('en');
-    await vi.waitFor(() => {
-      ctx.fixture.detectChanges();
-      expect(label()).toBe(enJson.datepicker.open);
-    });
+    const input = q<HTMLInputElement>('birth-date', ctx.el)!;
+    expect(input.type).toBe('date');
+    expect(input.value).toBe('1990-03-15');
+    expect(input.min).toBe('1900-01-01');
+    expect(input.max).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // etichetta collegata al campo
+    expect(ctx.el.querySelector(`label[for="${input.id}"]`)!.textContent).toContain(
+      itJson.profile.birthDate,
+    );
+  });
+
+  it('a birth date in the future disables Save and shows an error', async () => {
+    const ctx = await setup();
+    type(ctx, 'birth-date', '2999-01-01');
+    touch(ctx, 'birth-date');
+    expect(save(ctx).disabled).toBe(true);
+    expect(ctx.el.textContent).toContain(itJson.profile.errors.birthDate);
   });
 
   it('keeps Save disabled while nothing changed', async () => {
@@ -184,9 +185,9 @@ describe('ProfilePage', () => {
     expect(patchReq(ctx).request.body).toEqual({ weight_kg: 71.3 });
   });
 
-  it('a typed birth date dd/mm/yyyy is sent as YYYY-MM-DD', async () => {
+  it('the chosen birth date is sent as YYYY-MM-DD', async () => {
     const ctx = await setup();
-    type(ctx, 'birth-date', '02/01/1991');
+    type(ctx, 'birth-date', '1991-01-02');
     submit(ctx);
     expect(patchReq(ctx).request.body).toEqual({ birth_date: '1991-01-02' });
   });
@@ -209,29 +210,26 @@ describe('ProfilePage', () => {
       expect(ctx.el.textContent).toContain(itJson.profile.errors.timezone);
     });
 
-    it('on focus with a valid stored zone the whole list is offered, not only that zone', async () => {
+    /** Valori proposti dalla datalist nativa collegata al campo. */
+    const offered = (ctx: Ctx) =>
+      Array.from(q('timezone-options', ctx.el)!.querySelectorAll('option')).map((o) => o.value);
+
+    it('the field is linked to the native suggestions list', async () => {
       const ctx = await setup();
-      q<HTMLInputElement>('timezone', ctx.el)!.dispatchEvent(new Event('focusin'));
-      ctx.fixture.detectChanges();
-      await ctx.fixture.whenStable();
-      const options = Array.from(document.querySelectorAll('mat-option')).map((o) =>
-        o.textContent!.trim(),
-      );
-      expect(options).toContain('Europe/Rome');
-      expect(options).toContain('Asia/Tokyo');
+      const input = q<HTMLInputElement>('timezone', ctx.el)!;
+      expect(input.getAttribute('list')).toBe(q('timezone-options', ctx.el)!.id);
+    });
+
+    it('with a valid stored zone the whole list is offered, not only that zone', async () => {
+      const ctx = await setup();
+      expect(offered(ctx)).toContain('Europe/Rome');
+      expect(offered(ctx)).toContain('Asia/Tokyo');
     });
 
     it('typing narrows the offered zones', async () => {
       const ctx = await setup();
-      const input = q<HTMLInputElement>('timezone', ctx.el)!;
-      input.dispatchEvent(new Event('focusin'));
       type(ctx, 'timezone', 'tokyo');
-      await ctx.fixture.whenStable();
-      ctx.fixture.detectChanges();
-      const options = Array.from(document.querySelectorAll('mat-option')).map((o) =>
-        o.textContent!.trim(),
-      );
-      expect(options).toEqual(['Asia/Tokyo']);
+      expect(offered(ctx)).toEqual(['Asia/Tokyo']);
     });
 
     it('a valid zone is sent', async () => {
@@ -356,6 +354,9 @@ describe('ProfilePage', () => {
   });
 
   describe('delete account', () => {
+    const dialogEl = (ctx: Ctx) =>
+      ctx.el.querySelector<HTMLDialogElement>('app-delete-account-dialog dialog')!;
+
     const press = async (ctx: Ctx, testId: string) => {
       ctx.fixture.detectChanges();
       await ctx.fixture.whenStable();
@@ -404,7 +405,32 @@ describe('ProfilePage', () => {
       del.flush(null, { status: 204, statusText: 'No Content' });
       ctx.fixture.detectChanges();
       await vi.waitFor(() => expect(ctx.auth.logout).toHaveBeenCalledTimes(1));
-      expect(document.querySelector('app-delete-account-dialog')).toBeNull();
+      expect(dialogEl(ctx).open).toBe(false);
+    });
+
+    it('opens a native dialog and closes it on cancel', async () => {
+      const ctx = await setup();
+      expect(dialogEl(ctx).open).toBe(false);
+      q<HTMLButtonElement>('delete-account', ctx.el)!.click();
+      ctx.fixture.detectChanges();
+      expect(dialogEl(ctx).open).toBe(true);
+      await press(ctx, 'delete-cancel');
+      expect(dialogEl(ctx).open).toBe(false);
+    });
+
+    it('cannot be closed while the deletion is in progress', async () => {
+      const ctx = await setup();
+      q<HTMLButtonElement>('delete-account', ctx.el)!.click();
+      await typeInDialog(ctx, 'secret');
+      await press(ctx, 'delete-confirm');
+      expect(q<HTMLButtonElement>('delete-cancel')!.disabled).toBe(true);
+      dialogEl(ctx).dispatchEvent(new Event('cancel', { cancelable: true }));
+      ctx.fixture.detectChanges();
+      expect(dialogEl(ctx).open).toBe(true);
+      ctx.ctrl.expectOne({ method: 'DELETE', url: '/api/users/me' }).flush(null, {
+        status: 204,
+        statusText: 'No Content',
+      });
     });
 
     it('a wrong password shows the error in the dialog and keeps it open', async () => {
@@ -421,8 +447,7 @@ describe('ProfilePage', () => {
       );
       ctx.fixture.detectChanges();
       await ctx.fixture.whenStable();
-      const dialog = document.querySelector('app-delete-account-dialog');
-      expect(dialog).not.toBeNull();
+      expect(dialogEl(ctx).open).toBe(true);
       expect(q('delete-error')!.textContent).toContain(itJson.errors.INVALID_CREDENTIALS);
       expect(ctx.auth.logout).not.toHaveBeenCalled();
     });

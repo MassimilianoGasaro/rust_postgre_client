@@ -245,6 +245,7 @@
     "accountTitle": "Account",
     "preferencesTitle": "Preferenze",
     "physioTitle": "Dati fisiologici",
+    "physioHint": "Usati per le zone di frequenza cardiaca e per la sezione Forma fisica.",
     "email": "Email",
     "username": "Nome utente",
     "newPassword": "Nuova password",
@@ -285,7 +286,8 @@
       "title": "Elimina account",
       "message": "Il tuo account e tutti i tuoi dati verranno eliminati definitivamente. L'operazione non può essere annullata. Inserisci la password per confermare.",
       "password": "Password",
-      "confirm": "Elimina definitivamente"
+      "confirm": "Elimina definitivamente",
+      "hint": "Rimuove definitivamente l'account e tutti i tuoi dati."
     }
   },
   "myCoach": {
@@ -339,19 +341,6 @@
       "back": "Torna agli atleti",
       "title": "Dashboard di {{athlete}}"
     }
-  },
-  "datepicker": {
-    "calendar": "Calendario",
-    "open": "Apri il calendario",
-    "close": "Chiudi il calendario",
-    "prevMonth": "Mese precedente",
-    "nextMonth": "Mese successivo",
-    "prevYear": "Anno precedente",
-    "nextYear": "Anno successivo",
-    "prevMultiYear": "Intervallo di anni precedente",
-    "nextMultiYear": "Intervallo di anni successivo",
-    "switchToMonth": "Scegli il mese",
-    "switchToMultiYear": "Scegli l'anno"
   },
   "errors": {
     "ACCOUNT_DISABLED": "Questo account è disattivato.",
