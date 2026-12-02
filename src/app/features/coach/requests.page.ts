@@ -1,7 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Observable, finalize } from 'rxjs';
 import { CoachLinkApi } from '../../core/api/coach-link-api';
@@ -9,25 +14,26 @@ import { errorKey } from '../../core/api/errors';
 import { CoachLink } from '../../core/api/models';
 import { mediumDate } from '../../core/format/medium-date';
 import { PendingRequestsService } from '../../core/coach/pending-requests.service';
-import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-dialog.component';
+import { ConfirmModalComponent } from '../../shared/confirm-modal.component';
+import { IconComponent } from '../../shared/icon.component';
 
 /** Pagina /coach/requests: richieste di collegamento in attesa, da accettare o rifiutare. */
 @Component({
   selector: 'app-requests-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, TranslocoPipe],
+  imports: [IconComponent, ConfirmModalComponent, TranslocoPipe],
+  host: { class: 'ui-page' },
   styles: `
     :host {
-      display: block;
       max-width: 720px;
       margin: 0 auto;
     }
-    h1 {
-      margin: 0 0 16px;
-      font: var(--mat-sys-headline-medium);
+    .ui-alert,
+    .ui-progress {
+      margin-bottom: 12px;
     }
-    .error {
-      color: var(--mat-sys-error);
+    .ui-panel {
+      padding: 4px 16px;
     }
     ul {
       margin: 0;
@@ -38,42 +44,103 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px 16px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--mat-sys-outline-variant);
+      gap: 10px 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #1b1d21;
+    }
+    li:last-child {
+      border-bottom: 0;
+    }
+    .avatar {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 122, 26, 0.15);
+      color: var(--ui-accent);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .who {
+      flex: 1 1 140px;
+      min-width: 0;
+    }
+    .name {
+      font-weight: 600;
+      color: var(--ui-text-strong);
+      overflow-wrap: anywhere;
     }
     .actions {
       display: flex;
       gap: 8px;
     }
+    .actions .ui-btn {
+      height: 34px;
+      padding: 0 14px;
+    }
+    .reject {
+      border-color: rgba(229, 72, 77, 0.55);
+      color: var(--ui-danger);
+    }
+    .empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 28px 16px;
+      text-align: center;
+    }
+    .empty-icon {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      --icon-size: 20px;
+    }
   `,
   template: `
-    <h1>{{ 'coach.requests.title' | transloco }}</h1>
+    <h1 class="ui-h1">{{ 'coach.requests.title' | transloco }}</h1>
 
     @if (error()) {
-      <p class="error" role="alert" data-testid="error">{{ error()! | transloco }}</p>
+      <p class="ui-alert ui-alert--error" role="alert" data-testid="error">
+        {{ error()! | transloco }}
+      </p>
     }
 
     @if (requests() === null) {
       @if (!error()) {
-        <p>{{ 'coach.requests.loading' | transloco }}</p>
+        <div
+          class="ui-progress"
+          role="progressbar"
+          [attr.aria-label]="'coach.requests.loading' | transloco"
+        ></div>
       }
     } @else if (requests()!.length === 0) {
-      <p data-testid="empty">{{ 'coach.requests.empty' | transloco }}</p>
+      <div class="ui-empty empty" data-testid="empty">
+        <span class="empty-icon"><app-icon name="inbox" /></span>
+        {{ 'coach.requests.empty' | transloco }}
+      </div>
     } @else {
-      <ul>
+      <ul class="ui-panel">
         @for (link of requests(); track link.id) {
           <li data-testid="request-row">
-            <span>
-              {{
-                'coach.requests.text'
-                  | transloco: { athlete: link.athlete.username, date: date(link.requested_at) }
-              }}
+            <span class="avatar" aria-hidden="true">{{ link.athlete.username.charAt(0) }}</span>
+            <span class="who">
+              <span class="name">{{ link.athlete.username }}</span>
+              <span class="ui-sr-only"> · </span>
+              <span class="ui-muted"
+                ><br />{{
+                  'coach.requests.since' | transloco: { date: date(link.requested_at) }
+                }}</span
+              >
             </span>
             <span class="actions">
               <button
-                mat-flat-button
+                class="ui-btn"
                 type="button"
                 data-testid="accept"
                 [disabled]="busy()"
@@ -82,7 +149,7 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-
                 {{ 'coach.requests.accept' | transloco }}
               </button>
               <button
-                mat-stroked-button
+                class="ui-btn ui-btn--secondary reject"
                 type="button"
                 data-testid="reject"
                 [disabled]="busy()"
@@ -95,14 +162,20 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-
         }
       </ul>
     }
+
+    <app-confirm-modal
+      title="coach.requests.rejectTitle"
+      message="coach.requests.rejectMessage"
+      confirm="coach.requests.reject"
+    />
   `,
 })
 export class RequestsPage {
   private readonly api = inject(CoachLinkApi);
-  private readonly dialog = inject(MatDialog);
   private readonly transloco = inject(TranslocoService);
   private readonly pending = inject(PendingRequestsService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly confirm = viewChild.required(ConfirmModalComponent);
 
   private readonly lang = toSignal(this.transloco.langChanges$, {
     initialValue: this.transloco.getActiveLang(),
@@ -125,19 +198,8 @@ export class RequestsPage {
     this.run(this.api.accept(link.id));
   }
 
-  protected confirmReject(link: CoachLink): void {
-    this.dialog
-      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
-        data: {
-          title: 'coach.requests.rejectTitle',
-          message: 'coach.requests.rejectMessage',
-          confirm: 'coach.requests.reject',
-        },
-      })
-      .afterClosed()
-      .subscribe((confirmed) => {
-        if (confirmed === true && !this.busy()) this.run(this.api.reject(link.id));
-      });
+  protected async confirmReject(link: CoachLink): Promise<void> {
+    if ((await this.confirm().ask()) && !this.busy()) this.run(this.api.reject(link.id));
   }
 
   /**

@@ -2,8 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
-import { AthletesPage } from './athletes.page';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { AthletesNavigationState, AthletesPage } from './athletes.page';
 import { LinkedAthlete } from '../../core/api/models';
 import { translocoTesting } from '../../testing';
 import itJson from '../../../../public/i18n/it.json';
@@ -57,6 +58,41 @@ describe('AthletesPage', () => {
     const { el } = await setup([]);
     expect(items(el).length).toBe(0);
     expect(el.textContent).toContain(itJson.coach.athletes.empty);
+  });
+
+  describe('access denied notice', () => {
+    /** Arriva su /coach/athletes con lo stato di navigazione indicato. */
+    async function arrive(state?: AthletesNavigationState) {
+      TestBed.configureTestingModule({
+        imports: [translocoTesting()],
+        providers: [
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          provideRouter([{ path: 'coach/athletes', component: AthletesPage }]),
+        ],
+      });
+      const harness = await RouterTestingHarness.create();
+      await TestBed.inject(Router).navigate(['/coach/athletes'], { state });
+      TestBed.inject(HttpTestingController)
+        .expectOne('/api/athletes')
+        .flush([athlete(5, 'mario')]);
+      harness.detectChanges();
+      return harness.routeNativeElement as HTMLElement;
+    }
+
+    it('is shown when redirected from an inaccessible athlete dashboard', async () => {
+      const el = await arrive({ accessDenied: true });
+      const notice = el.querySelector('[data-testid="access-denied"]');
+      expect(notice!.textContent).toContain(itJson.errors.ATHLETE_ACCESS_DENIED);
+      expect(notice!.getAttribute('role')).toBe('alert');
+      // l'elenco resta visibile sotto l'avviso
+      expect(items(el).length).toBe(1);
+    });
+
+    it('is not shown on a normal visit', async () => {
+      const el = await arrive();
+      expect(el.querySelector('[data-testid="access-denied"]')).toBeNull();
+    });
   });
 
   it('shows a translated error when the list cannot be loaded', async () => {

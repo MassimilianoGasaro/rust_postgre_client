@@ -9,13 +9,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { map } from 'rxjs';
 import { CoachLinkApi } from '../../core/api/coach-link-api';
 import { errorKey } from '../../core/api/errors';
 import { LinkedAthlete } from '../../core/api/models';
 import { DashboardComponent } from '../dashboard/dashboard.component';
+import type { AthletesNavigationState } from './athletes.page';
 
 /** Pagina /coach/athletes/:id: dashboard in sola lettura di un atleta seguito dal coach. */
 @Component({
@@ -67,8 +67,8 @@ import { DashboardComponent } from '../dashboard/dashboard.component';
 })
 export class AthleteDashboardPage {
   private readonly router = inject(Router);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly transloco = inject(TranslocoService);
+  /** Evita due reindirizzamenti se il 403 arriva sia da statistiche sia dall'elenco. */
+  private denied = false;
 
   /** Id dalla rotta; null se non è un intero positivo. */
   private readonly athleteId = toSignal(
@@ -110,12 +110,11 @@ export class AthleteDashboardPage {
     });
   }
 
+  /** Torna all'elenco atleti, che mostra l'avviso "accesso negato" (una volta sola). */
   protected deny(): void {
-    this.snackBar.open(
-      this.transloco.translate('errors.ATHLETE_ACCESS_DENIED'),
-      this.transloco.translate('common.close'),
-      { duration: 6000 },
-    );
-    void this.router.navigate(['/coach/athletes']);
+    if (this.denied) return;
+    this.denied = true;
+    const state: AthletesNavigationState = { accessDenied: true };
+    void this.router.navigate(['/coach/athletes'], { state });
   }
 }
