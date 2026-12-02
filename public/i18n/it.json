@@ -326,7 +326,7 @@
       "title": "Richieste in attesa",
       "loading": "Caricamento in corso…",
       "empty": "Nessuna richiesta in attesa.",
-      "text": "{{athlete}} · richiesta del {{date}}",
+      "since": "richiesta del {{date}}",
       "accept": "Accetta",
       "reject": "Rifiuta",
       "rejectTitle": "Rifiuta richiesta",

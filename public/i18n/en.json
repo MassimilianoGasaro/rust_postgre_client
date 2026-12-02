@@ -326,7 +326,7 @@
       "title": "Pending requests",
       "loading": "Loading…",
       "empty": "No pending requests.",
-      "text": "{{athlete}} · requested on {{date}}",
+      "since": "requested on {{date}}",
       "accept": "Accept",
       "reject": "Reject",
       "rejectTitle": "Reject request",
