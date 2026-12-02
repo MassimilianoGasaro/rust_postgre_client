@@ -43,68 +43,86 @@ function setup(role: Role, handset: boolean) {
 }
 
 const navTexts = (el: HTMLElement) =>
-  Array.from(el.querySelectorAll('mat-sidenav [data-testid="nav-label"]')).map((s) =>
+  Array.from(el.querySelectorAll('[data-testid="sidebar"] [data-testid="nav-label"]')).map((s) =>
     s.textContent!.trim(),
   );
 
 const badge = (el: HTMLElement) => el.querySelector('[data-testid="requests-badge"]');
+const sidebar = (el: HTMLElement) => el.querySelector<HTMLElement>('[data-testid="sidebar"]')!;
+const isOpen = (el: HTMLElement) => sidebar(el).classList.contains('open');
+const menuToggle = (el: HTMLElement) =>
+  el.querySelector<HTMLButtonElement>('button[data-testid="menu-toggle"]');
+const firstNavLink = (el: HTMLElement) =>
+  el.querySelector<HTMLAnchorElement>('a[data-testid="nav-link"]')!;
+const pressEscape = () =>
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
 describe('ShellComponent', () => {
-  it('uses side mode, opened, on desktop and has no hamburger', async () => {
-    const { el, fixture } = setup('athlete', false);
-    await fixture.whenStable();
-    const drawer = el.querySelector('mat-sidenav')!;
-    expect(drawer.classList.contains('mat-drawer-side')).toBe(true);
-    expect(drawer.classList.contains('mat-drawer-opened')).toBe(true);
-    expect(el.querySelector('button[data-testid="menu-toggle"]')).toBeNull();
+  it('shows the sidebar on desktop without top bar or hamburger', () => {
+    const { el } = setup('athlete', false);
+    expect(el.querySelector('.shell')!.classList.contains('handset')).toBe(false);
+    expect(isOpen(el)).toBe(true);
+    expect(menuToggle(el)).toBeNull();
+    expect(el.querySelector('[data-testid="toolbar"]')).toBeNull();
   });
 
-  it('uses over mode on a Handset viewport and shows the hamburger', () => {
+  it('on a Handset viewport hides the sidebar and shows the hamburger', () => {
     const { el } = setup('athlete', true);
-    expect(el.querySelector('mat-sidenav')!.classList.contains('mat-drawer-over')).toBe(true);
-    expect(el.querySelector('button[data-testid="menu-toggle"]')).not.toBeNull();
+    expect(el.querySelector('.shell')!.classList.contains('handset')).toBe(true);
+    expect(isOpen(el)).toBe(false);
+    expect(menuToggle(el)).not.toBeNull();
+    expect(menuToggle(el)!.getAttribute('aria-controls')).toBe(sidebar(el).id);
   });
 
-  it('opens the over drawer from the hamburger', async () => {
+  it('opens the sidebar from the hamburger and reflects it in aria-expanded', () => {
     const { el, fixture } = setup('athlete', true);
-    const drawer = el.querySelector('mat-sidenav')!;
-    expect(drawer.classList.contains('mat-drawer-opened')).toBe(false);
-    el.querySelector<HTMLButtonElement>('button[data-testid="menu-toggle"]')!.click();
+    expect(menuToggle(el)!.getAttribute('aria-expanded')).toBe('false');
+    menuToggle(el)!.click();
+    fixture.detectChanges();
+    expect(isOpen(el)).toBe(true);
+    expect(menuToggle(el)!.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('closes the Handset sidebar from the backdrop, the close button and Escape', () => {
+    const { el, fixture } = setup('athlete', true);
+    const open = () => {
+      menuToggle(el)!.click();
+      fixture.detectChanges();
+      expect(isOpen(el)).toBe(true);
+    };
+
+    open();
+    el.querySelector<HTMLElement>('.backdrop')!.click();
+    fixture.detectChanges();
+    expect(isOpen(el)).toBe(false);
+
+    open();
+    el.querySelector<HTMLButtonElement>('button[data-testid="menu-close"]')!.click();
+    fixture.detectChanges();
+    expect(isOpen(el)).toBe(false);
+
+    open();
+    pressEscape();
+    fixture.detectChanges();
+    expect(isOpen(el)).toBe(false);
+  });
+
+  it('closes the Handset sidebar after clicking a nav link', async () => {
+    const { el, fixture } = setup('athlete', true);
+    menuToggle(el)!.click();
+    fixture.detectChanges();
+    firstNavLink(el).click();
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(drawer.classList.contains('mat-drawer-opened')).toBe(true);
+    expect(isOpen(el)).toBe(false);
   });
 
-  it('reflects the drawer state in aria-expanded on the hamburger', async () => {
-    const { el, fixture } = setup('athlete', true);
-    const toggle = el.querySelector<HTMLButtonElement>('button[data-testid="menu-toggle"]')!;
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    toggle.click();
-    fixture.detectChanges();
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
-  });
-
-  it('closes the over drawer after clicking a nav link on Handset', async () => {
-    const { el, fixture } = setup('athlete', true);
-    const drawer = el.querySelector('mat-sidenav')!;
-    el.querySelector<HTMLButtonElement>('button[data-testid="menu-toggle"]')!.click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(drawer.classList.contains('mat-drawer-opened')).toBe(true);
-
-    el.querySelector<HTMLAnchorElement>('mat-sidenav a[mat-list-item]')!.click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(drawer.classList.contains('mat-drawer-opened')).toBe(false);
-  });
-
-  it('keeps the side drawer open after clicking a nav link on desktop', async () => {
+  it('keeps the sidebar open after clicking a nav link on desktop', async () => {
     const { el, fixture } = setup('athlete', false);
-    await fixture.whenStable();
-    el.querySelector<HTMLAnchorElement>('mat-sidenav a[mat-list-item]')!.click();
+    firstNavLink(el).click();
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(el.querySelector('mat-sidenav')!.classList.contains('mat-drawer-opened')).toBe(true);
+    expect(isOpen(el)).toBe(true);
   });
 
   it('renders the routed content inside a single <main> landmark', () => {
@@ -142,7 +160,7 @@ describe('ShellComponent', () => {
       expect(badge(el)!.textContent!.trim()).toBe('3');
       expect(badge(el)!.getAttribute('aria-label')).toBe('3 richieste in attesa');
       // il badge sta nella voce Richieste, non in quella degli atleti
-      const items = Array.from(el.querySelectorAll('mat-sidenav a[mat-list-item]'));
+      const items = Array.from(el.querySelectorAll('a[data-testid="nav-link"]'));
       expect(items[0].contains(badge(el))).toBe(true);
       expect(el.querySelectorAll('[data-testid="requests-badge"]').length).toBe(1);
     });
@@ -201,12 +219,46 @@ describe('ShellComponent', () => {
     expect(language.set).toHaveBeenCalledWith('en');
   });
 
-  it('the user menu logs out', async () => {
-    const { el, fixture, logout } = setup('athlete', false);
-    el.querySelector<HTMLButtonElement>('button[data-testid="user-menu"]')!.click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    document.querySelector<HTMLButtonElement>('button[data-testid="logout"]')!.click();
-    expect(logout).toHaveBeenCalled();
+  describe('user menu', () => {
+    const panel = (el: HTMLElement) => el.querySelector('[data-testid="user-menu-panel"]');
+    const userToggle = (el: HTMLElement) =>
+      el.querySelector<HTMLButtonElement>('button[data-testid="user-menu"]')!;
+
+    it('shows the username and role on the user card', () => {
+      const { el } = setup('coach', false);
+      expect(userToggle(el).textContent).toContain('mario');
+      expect(userToggle(el).textContent).toContain(itJson.auth.roleCoach);
+    });
+
+    it('opens on click and closes on Escape, returning focus to the card', () => {
+      const { el, fixture } = setup('athlete', false);
+      expect(panel(el)).toBeNull();
+      userToggle(el).click();
+      fixture.detectChanges();
+      expect(panel(el)).not.toBeNull();
+      expect(userToggle(el).getAttribute('aria-expanded')).toBe('true');
+
+      pressEscape();
+      fixture.detectChanges();
+      expect(panel(el)).toBeNull();
+      expect(document.activeElement).toBe(userToggle(el));
+    });
+
+    it('closes when clicking outside of it', () => {
+      const { el, fixture } = setup('athlete', false);
+      userToggle(el).click();
+      fixture.detectChanges();
+      el.querySelector<HTMLElement>('main')!.click();
+      fixture.detectChanges();
+      expect(panel(el)).toBeNull();
+    });
+
+    it('logs out', () => {
+      const { el, fixture, logout } = setup('athlete', false);
+      userToggle(el).click();
+      fixture.detectChanges();
+      el.querySelector<HTMLButtonElement>('button[data-testid="logout"]')!.click();
+      expect(logout).toHaveBeenCalled();
+    });
   });
 });

@@ -18,7 +18,9 @@
     "language": "Language",
     "userMenu": "User menu",
     "logout": "Log out",
-    "menuPendingOne": "Open menu (1 pending request)"
+    "menuPendingOne": "Open menu (1 pending request)",
+    "closeMenu": "Close menu",
+    "navigation": "Main navigation"
   },
   "import": {
     "title": "Import activities",

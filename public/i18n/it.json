@@ -18,7 +18,9 @@
     "language": "Lingua",
     "userMenu": "Menu utente",
     "logout": "Esci",
-    "menuPendingOne": "Apri il menu (1 richiesta in attesa)"
+    "menuPendingOne": "Apri il menu (1 richiesta in attesa)",
+    "closeMenu": "Chiudi il menu",
+    "navigation": "Navigazione principale"
   },
   "import": {
     "title": "Importa attività",
