@@ -22,6 +22,7 @@ import { DashboardComponent } from '../dashboard/dashboard.component';
   selector: 'app-athlete-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DashboardComponent, RouterLink, TranslocoPipe],
+  host: { class: 'ui-page' },
   styles: `
     .head {
       max-width: 1100px;
@@ -30,28 +31,31 @@ import { DashboardComponent } from '../dashboard/dashboard.component';
     .back {
       display: inline-flex;
       align-items: center;
-      min-height: 48px;
+      min-height: 40px;
+      font-size: 13.5px;
     }
-    h1 {
+    .ui-h1 {
       margin: 0;
-      font: var(--mat-sys-headline-medium);
     }
-    .error {
-      color: var(--mat-sys-error);
+    .ui-alert,
+    .ui-muted {
+      margin-top: 12px;
     }
   `,
   template: `
     <div class="head">
-      <a class="back" routerLink="/coach/athletes" data-testid="back">{{
+      <a class="ui-link back" routerLink="/coach/athletes" data-testid="back">{{
         'coach.athlete.back' | transloco
       }}</a>
       @if (athlete(); as a) {
-        <h1>{{ 'coach.athlete.title' | transloco: { athlete: a.username } }}</h1>
+        <h1 class="ui-h1">{{ 'coach.athlete.title' | transloco: { athlete: a.username } }}</h1>
       }
       @if (error()) {
-        <p class="error" role="alert" data-testid="error">{{ error()! | transloco }}</p>
+        <p class="ui-alert ui-alert--error" role="alert" data-testid="error">
+          {{ error()! | transloco }}
+        </p>
       } @else if (athletes() === null) {
-        <p>{{ 'coach.athlete.loading' | transloco }}</p>
+        <p class="ui-muted">{{ 'coach.athlete.loading' | transloco }}</p>
       }
     </div>
     <!-- Un solo elemento chiave: cambiando atleta la dashboard viene ricreata e riparte dai default

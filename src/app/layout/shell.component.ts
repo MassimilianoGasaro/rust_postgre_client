@@ -243,6 +243,11 @@ const NAV_ITEMS: Record<Role, NavItem[]> = {
       padding: 24px;
       overflow-y: auto;
     }
+    // le pagine già migrate (host .ui-page) hanno lo sfondo scuro
+    .content:has(> .ui-page) {
+      background: var(--ui-bg);
+      color-scheme: dark;
+    }
 
     // --- telefono: barra in alto + pannello laterale sopra la pagina ---
     .dot {

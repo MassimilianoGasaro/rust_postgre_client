@@ -7,15 +7,15 @@ import { DashboardComponent } from './dashboard.component';
   selector: 'app-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DashboardComponent, TranslocoPipe],
+  host: { class: 'ui-page' },
   styles: `
     h1 {
       max-width: 1100px;
-      margin: 0 auto 16px;
-      font: var(--mat-sys-headline-medium);
+      margin-inline: auto;
     }
   `,
   template: `
-    <h1>{{ 'nav.dashboard' | transloco }}</h1>
+    <h1 class="ui-h1">{{ 'nav.dashboard' | transloco }}</h1>
     <app-dashboard />
   `,
 })

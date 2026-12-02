@@ -8,9 +8,6 @@ import {
   signal,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
@@ -18,7 +15,7 @@ import { ActivityApi } from '../../../core/api/activity-api';
 import { errorKey } from '../../../core/api/errors';
 import { Activity, DateRange } from '../../../core/api/models';
 import { UserApi } from '../../../core/api/user-api';
-import { ChartContext } from '../dashboard-charts';
+import { CHART_THEME, ChartContext } from '../dashboard-charts';
 import {
   bandOption,
   efficiencyOption,
@@ -67,17 +64,11 @@ interface KpiView {
 @Component({
   selector: 'app-fitness-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    MatFormFieldModule,
-    MatInputModule,
-    MatProgressBarModule,
-    NgxEchartsDirective,
-    TranslocoPipe,
-  ],
+  imports: [NgxEchartsDirective, TranslocoPipe],
   styles: `
     :host {
       display: block;
-      margin-top: 24px;
+      margin-top: 28px;
     }
     .head {
       display: flex;
@@ -86,83 +77,84 @@ interface KpiView {
       justify-content: space-between;
       gap: 12px;
     }
-    h2 {
-      margin: 0;
-      font: var(--mat-sys-title-large);
-    }
-    h3 {
-      margin: 0;
-      font: var(--mat-sys-title-medium);
-    }
     .band {
       display: flex;
       align-items: center;
       gap: 8px;
+      font-size: 12.5px;
+      color: var(--ui-text-muted);
     }
-    .band mat-form-field {
-      width: 96px;
+    .band input {
+      box-sizing: border-box;
+      width: 72px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--ui-border-strong);
+      background: var(--ui-input);
+      color: var(--ui-text);
+      font: inherit;
+      font-size: 13.5px;
     }
-    .muted,
-    .hint {
-      color: var(--mat-sys-on-surface-variant);
-      font: var(--mat-sys-body-small);
+    .band input:focus {
+      outline: 0;
+      border-color: var(--ui-accent);
+      box-shadow: 0 0 0 3px var(--ui-accent-ring);
     }
-    .muted {
-      margin: 4px 0 0;
+    .scope {
+      margin-top: 4px;
     }
-    .hint {
-      margin: 2px 0 8px;
+    .ui-progress,
+    .ui-alert,
+    .ui-empty {
+      margin-top: 12px;
     }
     .kpis {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
+      gap: 10px;
       margin-top: 12px;
     }
-    .kpi,
-    .panel {
-      padding: 12px 16px;
-      border: 1px solid var(--mat-sys-outline-variant);
-      border-radius: 12px;
+    .label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ui-text-muted);
     }
-    .kpi .label {
-      color: var(--mat-sys-on-surface-variant);
-      font: var(--mat-sys-label-medium);
+    .value {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--ui-text-strong);
     }
-    .kpi .value {
-      font: var(--mat-sys-headline-small);
+    .delta {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--ui-text-muted);
     }
-    .kpi .delta {
-      font: var(--mat-sys-label-medium);
-      color: var(--mat-sys-on-surface-variant);
+    .delta.good {
+      color: #4ade80;
     }
-    .kpi .delta.good {
-      color: #1a7f37;
-    }
-    .kpi .delta.bad {
-      color: var(--mat-sys-error);
+    .delta.bad {
+      color: var(--ui-danger);
     }
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 12px;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    h3 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ui-text-strong);
+    }
+    .hint {
+      margin: 2px 0 8px;
     }
     .chart {
       height: 280px;
-    }
-    .empty,
-    .error {
-      margin-top: 12px;
-      padding: 16px;
-      border-radius: 12px;
-    }
-    .empty {
-      background: var(--mat-sys-surface-container);
-    }
-    .error {
-      background: var(--mat-sys-error-container);
-      color: var(--mat-sys-on-error-container);
     }
     @media (max-width: 800px) {
       .grid {
@@ -173,42 +165,37 @@ interface KpiView {
   template: `
     <section data-testid="fitness">
       <div class="head">
-        <h2>{{ 'dashboard.fitness.title' | transloco }}</h2>
+        <h2 class="ui-h2">{{ 'dashboard.fitness.title' | transloco }}</h2>
         @if (sport(); as s) {
           <div
             class="band"
             role="group"
             [attr.aria-label]="'dashboard.fitness.band.label' | transloco"
           >
-            <span class="muted">{{ 'dashboard.fitness.band.label' | transloco }}</span>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-label>{{ 'dashboard.fitness.band.min' | transloco }}</mat-label>
-              <input
-                matInput
-                type="number"
-                inputmode="numeric"
-                data-testid="band-min"
-                [value]="band().min"
-                (change)="onBand('min', $any($event.target))"
-              />
-            </mat-form-field>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-label>{{ 'dashboard.fitness.band.max' | transloco }}</mat-label>
-              <input
-                matInput
-                type="number"
-                inputmode="numeric"
-                data-testid="band-max"
-                [value]="band().max"
-                (change)="onBand('max', $any($event.target))"
-              />
-            </mat-form-field>
+            <span aria-hidden="true">{{ 'dashboard.fitness.band.label' | transloco }}</span>
+            <input
+              type="number"
+              [attr.aria-label]="'dashboard.fitness.band.min' | transloco"
+              inputmode="numeric"
+              data-testid="band-min"
+              [value]="band().min"
+              (change)="onBand('min', $any($event.target))"
+            />
+            <span aria-hidden="true">–</span>
+            <input
+              type="number"
+              [attr.aria-label]="'dashboard.fitness.band.max' | transloco"
+              inputmode="numeric"
+              data-testid="band-max"
+              [value]="band().max"
+              (change)="onBand('max', $any($event.target))"
+            />
           </div>
         }
       </div>
 
       @if (sport(); as s) {
-        <p class="muted" data-testid="fitness-scope">
+        <p class="ui-muted scope" data-testid="fitness-scope">
           {{ 'dashboard.fitness.scope' | transloco: { sport: ('sport.' + s | transloco) } }}
           ·
           {{
@@ -219,25 +206,26 @@ interface KpiView {
 
         @switch (load().state) {
           @case ('loading') {
-            <mat-progress-bar
-              mode="indeterminate"
+            <div
+              class="ui-progress"
+              role="progressbar"
               [attr.aria-label]="'dashboard.loading' | transloco"
-            />
+            ></div>
           }
           @case ('error') {
-            <p class="error" role="alert" data-testid="fitness-error">
+            <p class="ui-alert ui-alert--error" role="alert" data-testid="fitness-error">
               {{ errorText() | transloco }}
             </p>
           }
           @case ('ok') {
             @if (points().length < 2) {
-              <p class="empty" data-testid="fitness-empty">
+              <p class="ui-empty" data-testid="fitness-empty">
                 {{ 'dashboard.fitness.empty' | transloco }}
               </p>
             } @else {
               <section class="kpis" data-testid="fitness-kpis">
                 @for (k of kpis(); track k.label) {
-                  <div class="kpi">
+                  <div class="ui-panel">
                     <div class="label">{{ k.label | transloco: k.params }}</div>
                     <div class="value">{{ k.value }}</div>
                     @if (k.delta !== null) {
@@ -254,42 +242,50 @@ interface KpiView {
               </section>
 
               <section class="grid">
-                <div class="panel">
+                <div class="ui-panel">
                   <h3>{{ 'dashboard.fitness.efficiency.title' | transloco }}</h3>
-                  <p class="hint">{{ 'dashboard.fitness.efficiency.hint' | transloco }}</p>
+                  <p class="ui-muted hint">{{ 'dashboard.fitness.efficiency.hint' | transloco }}</p>
                   <div
                     echarts
                     class="chart"
+                    [theme]="chartTheme"
                     data-testid="chart-efficiency"
                     [options]="efficiencyOptions()"
                   ></div>
                 </div>
-                <div class="panel">
+                <div class="ui-panel">
                   <h3>{{ 'dashboard.fitness.paceHr.title.' + metric() | transloco }}</h3>
-                  <p class="hint">{{ 'dashboard.fitness.paceHr.hint.' + metric() | transloco }}</p>
+                  <p class="ui-muted hint">
+                    {{ 'dashboard.fitness.paceHr.hint.' + metric() | transloco }}
+                  </p>
                   <div
                     echarts
                     class="chart"
+                    [theme]="chartTheme"
                     data-testid="chart-pace-hr"
                     [options]="paceHrOptions()"
                   ></div>
                 </div>
-                <div class="panel">
+                <div class="ui-panel">
                   <h3>{{ 'dashboard.fitness.band.title.' + metric() | transloco: band() }}</h3>
-                  <p class="hint">{{ 'dashboard.fitness.band.hint.' + metric() | transloco }}</p>
+                  <p class="ui-muted hint">
+                    {{ 'dashboard.fitness.band.hint.' + metric() | transloco }}
+                  </p>
                   <div
                     echarts
                     class="chart"
+                    [theme]="chartTheme"
                     data-testid="chart-band"
                     [options]="bandOptions()"
                   ></div>
                 </div>
-                <div class="panel">
+                <div class="ui-panel">
                   <h3>{{ 'dashboard.fitness.endurance.title' | transloco: band() }}</h3>
-                  <p class="hint">{{ 'dashboard.fitness.endurance.hint' | transloco }}</p>
+                  <p class="ui-muted hint">{{ 'dashboard.fitness.endurance.hint' | transloco }}</p>
                   <div
                     echarts
                     class="chart"
+                    [theme]="chartTheme"
                     data-testid="chart-endurance"
                     [options]="enduranceOptions()"
                   ></div>
@@ -299,7 +295,7 @@ interface KpiView {
           }
         }
       } @else {
-        <p class="empty" data-testid="fitness-unsupported">
+        <p class="ui-empty" data-testid="fitness-unsupported">
           {{ 'dashboard.fitness.unsupported' | transloco }}
         </p>
       }
@@ -316,6 +312,7 @@ export class FitnessSectionComponent {
   readonly ctx = input.required<ChartContext>();
 
   private readonly activityApi = inject(ActivityApi);
+  protected readonly chartTheme = CHART_THEME;
   private readonly userApi = inject(UserApi);
 
   protected readonly sport = computed(() => fitnessSportFor(this.sportFilter()));

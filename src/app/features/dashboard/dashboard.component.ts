@@ -7,18 +7,13 @@ import {
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import {
@@ -47,9 +42,10 @@ import {
   sameRange,
 } from '../../core/time/dates';
 import { TODAY } from '../../core/time/today';
-import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-dialog.component';
+import { ConfirmModalComponent } from '../../shared/confirm-modal.component';
+import { IconComponent } from '../../shared/icon.component';
 import { formatActivityStart, formatElevation, formatHeartRate } from './activity-format';
-import { barOption, donutOption } from './dashboard-charts';
+import { CHART_THEME, barOption, donutOption } from './dashboard-charts';
 import { DateRangeComponent } from './date-range.component';
 import { FitnessSectionComponent } from './fitness/fitness-section.component';
 
@@ -81,12 +77,10 @@ const settled = <T>(source: Observable<T>) =>
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatProgressBarModule,
+    NgTemplateOutlet,
     NgxEchartsDirective,
+    IconComponent,
+    ConfirmModalComponent,
     TranslocoPipe,
     DistanceKmPipe,
     DurationPipe,
@@ -99,98 +93,101 @@ const settled = <T>(source: Observable<T>) =>
       max-width: 1100px;
       margin: 0 auto;
     }
-    h2 {
-      margin: 24px 0 8px;
-      font: var(--mat-sys-title-medium);
-    }
     .filters {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      margin-bottom: 16px;
+    }
+    .ui-progress,
+    .ui-alert,
+    .ui-empty {
+      margin-bottom: 16px;
+    }
+    .ui-empty p {
+      margin: 0 0 12px;
     }
     .totals {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-top: 16px;
+      gap: 10px;
     }
-    .total,
-    .panel,
-    .card {
-      padding: 12px 16px;
-      border: 1px solid var(--mat-sys-outline-variant);
-      border-radius: 12px;
+    .label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ui-text-muted);
     }
-    .total .label,
-    .muted {
-      color: var(--mat-sys-on-surface-variant);
-      font: var(--mat-sys-label-medium);
-    }
-    .total .value {
-      font: var(--mat-sys-headline-small);
+    .value {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--ui-text-strong);
+      font-variant-numeric: tabular-nums;
     }
     .charts {
       display: grid;
       grid-template-columns: 2fr 1fr;
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .charts h2 {
-      margin-top: 0;
+      gap: 10px;
+      margin-top: 10px;
     }
     .chart {
       height: 300px;
     }
-    .empty,
-    .error {
-      margin-top: 16px;
-      padding: 16px;
-      border-radius: 12px;
+    .list-title {
+      margin: 28px 0 10px;
     }
-    .empty {
-      background: var(--mat-sys-surface-container);
+    .table-panel {
+      padding: 4px 6px;
+      overflow-x: auto;
     }
-    .error {
-      background: var(--mat-sys-error-container);
-      color: var(--mat-sys-on-error-container);
+    .del {
+      --icon-size: 17px;
+      width: 32px;
+      height: 32px;
+      color: var(--ui-text-faint);
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
+    .del:hover:not(:disabled) {
+      color: var(--ui-danger);
     }
-    th,
-    td {
-      padding: 8px;
-      text-align: left;
-      border-bottom: 1px solid var(--mat-sys-outline-variant);
-    }
-    td.num,
-    th.num {
-      text-align: right;
+    .del:disabled {
+      opacity: 0.4;
     }
     .card {
-      margin-bottom: 8px;
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 4px 12px;
+      margin-bottom: 8px;
     }
-    .card .sport {
-      font: var(--mat-sys-label-large);
+    .sport {
+      font-weight: 600;
+      color: var(--ui-text-strong);
     }
-    .card .metrics {
+    .metrics {
       grid-column: 1 / -1;
       display: flex;
       flex-wrap: wrap;
-      gap: 4px 16px;
+      gap: 2px 14px;
+      font-size: 12.5px;
+      color: var(--ui-text-muted);
     }
     .pager {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      margin-top: 8px;
+      gap: 10px;
+      margin-top: 12px;
+      color: var(--ui-text-muted);
+      font-size: 13px;
+    }
+    .pager .ui-icon-btn {
+      border: 1px solid var(--ui-border-strong);
+    }
+    .pager .ui-icon-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
     }
     @media (max-width: 800px) {
       .charts {
@@ -201,10 +198,9 @@ const settled = <T>(source: Observable<T>) =>
   template: `
     <section class="filters">
       <app-date-range [value]="range()" (valueChange)="onRange($event)" />
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>{{ 'dashboard.sport.label' | transloco }}</mat-label>
+      <label class="ui-select">
+        {{ 'dashboard.sport.label' | transloco }}
         <select
-          matNativeControl
           data-testid="sport-filter"
           [value]="sport()"
           (change)="onSport($any($event.target).value)"
@@ -214,55 +210,71 @@ const settled = <T>(source: Observable<T>) =>
             <option [value]="s" [selected]="sport() === s">{{ 'sport.' + s | transloco }}</option>
           }
         </select>
-      </mat-form-field>
+      </label>
     </section>
 
     @if (loading()) {
-      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'dashboard.loading' | transloco" />
+      <div
+        class="ui-progress"
+        role="progressbar"
+        [attr.aria-label]="'dashboard.loading' | transloco"
+      ></div>
     }
 
     @if (error(); as key) {
-      <p class="error" role="alert" data-testid="error">{{ key | transloco }}</p>
+      <p class="ui-alert ui-alert--error" role="alert" data-testid="error">{{ key | transloco }}</p>
     }
 
     @if (stats(); as s) {
       @if (s.totals.count === 0) {
-        <div class="empty" data-testid="empty-state">
+        <div class="ui-empty" data-testid="empty-state">
           <p>{{ 'dashboard.empty' | transloco }}</p>
           @if (!readOnly()) {
-            <a mat-flat-button routerLink="/import" data-testid="empty-import-link">
+            <a class="ui-btn" routerLink="/import" data-testid="empty-import-link">
               {{ 'dashboard.emptyImport' | transloco }}
             </a>
           }
         </div>
       } @else {
         <section class="totals" data-testid="totals">
-          <div class="total">
+          <div class="ui-panel">
             <div class="label">{{ 'dashboard.totals.count' | transloco }}</div>
             <div class="value">{{ s.totals.count }}</div>
           </div>
-          <div class="total">
+          <div class="ui-panel">
             <div class="label">{{ 'dashboard.totals.distance' | transloco }}</div>
             <div class="value">{{ s.totals.distance_m | distanceKm }}</div>
           </div>
-          <div class="total">
+          <div class="ui-panel">
             <div class="label">{{ 'dashboard.totals.movingTime' | transloco }}</div>
             <div class="value">{{ s.totals.moving_s | duration }}</div>
           </div>
-          <div class="total">
+          <div class="ui-panel">
             <div class="label">{{ 'dashboard.totals.elevation' | transloco }}</div>
             <div class="value">{{ elevationTotal() }}</div>
           </div>
         </section>
 
         <section class="charts">
-          <div class="panel">
-            <h2>{{ 'dashboard.chart.distanceTitle' | transloco }}</h2>
-            <div echarts class="chart" data-testid="chart-bar" [options]="barOptions()"></div>
+          <div class="ui-panel">
+            <h2 class="ui-h2">{{ 'dashboard.chart.distanceTitle' | transloco }}</h2>
+            <div
+              echarts
+              class="chart"
+              data-testid="chart-bar"
+              [theme]="chartTheme"
+              [options]="barOptions()"
+            ></div>
           </div>
-          <div class="panel">
-            <h2>{{ 'dashboard.chart.sportTitle' | transloco }}</h2>
-            <div echarts class="chart" data-testid="chart-donut" [options]="donutOptions()"></div>
+          <div class="ui-panel">
+            <h2 class="ui-h2">{{ 'dashboard.chart.sportTitle' | transloco }}</h2>
+            <div
+              echarts
+              class="chart"
+              data-testid="chart-donut"
+              [theme]="chartTheme"
+              [options]="donutOptions()"
+            ></div>
           </div>
         </section>
 
@@ -277,25 +289,24 @@ const settled = <T>(source: Observable<T>) =>
 
     @if (activities(); as list) {
       @if (list.total > 0) {
-        <h2>{{ 'dashboard.list.title' | transloco }}</h2>
+        <h2 class="ui-h2 list-title">{{ 'dashboard.list.title' | transloco }}</h2>
+        @if (deleteError(); as key) {
+          <p class="ui-alert ui-alert--error" role="alert" data-testid="delete-error">
+            {{ key | transloco }}
+          </p>
+        }
         @if (handset()) {
           @for (row of rows(); track row.activity.id) {
-            <div class="card" data-testid="activity-card">
+            <div class="ui-panel card" data-testid="activity-card">
               <div>
                 <div class="sport">{{ 'sport.' + row.activity.sport | transloco }}</div>
-                <div class="muted">{{ row.when }}</div>
+                <div class="ui-muted">{{ row.when }}</div>
               </div>
               @if (!readOnly()) {
-                <button
-                  mat-icon-button
-                  type="button"
-                  [attr.data-testid]="'delete-' + row.activity.id"
-                  [attr.aria-label]="'dashboard.list.delete' | transloco"
-                  [disabled]="deletingId() === row.activity.id"
-                  (click)="confirmDelete(row.activity)"
-                >
-                  <mat-icon>delete</mat-icon>
-                </button>
+                <ng-container
+                  [ngTemplateOutlet]="deleteButton"
+                  [ngTemplateOutletContext]="{ $implicit: row.activity }"
+                />
               }
               <div class="metrics">
                 <span
@@ -318,77 +329,94 @@ const settled = <T>(source: Observable<T>) =>
             </div>
           }
         } @else {
-          <table>
-            <thead>
-              <tr>
-                <th>{{ 'dashboard.list.date' | transloco }}</th>
-                <th>{{ 'dashboard.list.sport' | transloco }}</th>
-                <th class="num">{{ 'dashboard.list.distance' | transloco }}</th>
-                <th class="num">{{ 'dashboard.list.duration' | transloco }}</th>
-                <th class="num">{{ 'dashboard.list.elevation' | transloco }}</th>
-                <th class="num">{{ 'dashboard.list.avgHr' | transloco }}</th>
-                @if (!readOnly()) {
-                  <th></th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of rows(); track row.activity.id) {
-                <tr data-testid="activity-row">
-                  <td>{{ row.when }}</td>
-                  <td>{{ 'sport.' + row.activity.sport | transloco }}</td>
-                  <td class="num">{{ row.activity.distance_m | distanceKm }}</td>
-                  <td class="num">
-                    {{ row.activity.moving_s ?? row.activity.elapsed_s | duration }}
-                  </td>
-                  <td class="num">{{ elevation(row.activity.elevation_gain_m) }}</td>
-                  <td class="num">{{ heartRate(row.activity.avg_hr) }}</td>
+          <div class="ui-panel table-panel">
+            <table class="ui-table">
+              <thead>
+                <tr>
+                  <th>{{ 'dashboard.list.date' | transloco }}</th>
+                  <th>{{ 'dashboard.list.sport' | transloco }}</th>
+                  <th class="num">{{ 'dashboard.list.distance' | transloco }}</th>
+                  <th class="num">{{ 'dashboard.list.duration' | transloco }}</th>
+                  <th class="num">{{ 'dashboard.list.elevation' | transloco }}</th>
+                  <th class="num">{{ 'dashboard.list.avgHr' | transloco }}</th>
                   @if (!readOnly()) {
-                    <td class="num">
-                      <button
-                        mat-icon-button
-                        type="button"
-                        [attr.data-testid]="'delete-' + row.activity.id"
-                        [attr.aria-label]="'dashboard.list.delete' | transloco"
-                        [disabled]="deletingId() === row.activity.id"
-                        (click)="confirmDelete(row.activity)"
-                      >
-                        <mat-icon>delete</mat-icon>
-                      </button>
-                    </td>
+                    <th>
+                      <span class="ui-sr-only">{{ 'dashboard.list.delete' | transloco }}</span>
+                    </th>
                   }
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (row of rows(); track row.activity.id) {
+                  <tr data-testid="activity-row">
+                    <td>{{ row.when }}</td>
+                    <td>{{ 'sport.' + row.activity.sport | transloco }}</td>
+                    <td class="num">{{ row.activity.distance_m | distanceKm }}</td>
+                    <td class="num">
+                      {{ row.activity.moving_s ?? row.activity.elapsed_s | duration }}
+                    </td>
+                    <td class="num">{{ elevation(row.activity.elevation_gain_m) }}</td>
+                    <td class="num">{{ heartRate(row.activity.avg_hr) }}</td>
+                    @if (!readOnly()) {
+                      <td class="num">
+                        <ng-container
+                          [ngTemplateOutlet]="deleteButton"
+                          [ngTemplateOutletContext]="{ $implicit: row.activity }"
+                        />
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         }
         @if (pages() > 1) {
           <nav class="pager" data-testid="pager">
             <button
-              mat-icon-button
+              class="ui-icon-btn"
               type="button"
               data-testid="prev-page"
               [attr.aria-label]="'dashboard.list.prev' | transloco"
               [disabled]="page() <= 1"
               (click)="goTo(page() - 1)"
             >
-              <mat-icon>chevron_left</mat-icon>
+              <app-icon name="chevron-left" />
             </button>
             <span>{{ 'dashboard.list.pageOf' | transloco: { page: page(), pages: pages() } }}</span>
             <button
-              mat-icon-button
+              class="ui-icon-btn"
               type="button"
               data-testid="next-page"
               [attr.aria-label]="'dashboard.list.next' | transloco"
               [disabled]="page() >= pages()"
               (click)="goTo(page() + 1)"
             >
-              <mat-icon>chevron_right</mat-icon>
+              <app-icon name="chevron-right" />
             </button>
           </nav>
         }
       }
     }
+
+    <ng-template #deleteButton let-activity>
+      <button
+        class="ui-icon-btn del"
+        type="button"
+        [attr.data-testid]="'delete-' + activity.id"
+        [attr.aria-label]="'dashboard.list.delete' | transloco"
+        [disabled]="deletingId() === activity.id"
+        (click)="confirmDelete(activity)"
+      >
+        <app-icon name="trash" />
+      </button>
+    </ng-template>
+
+    <app-confirm-modal
+      title="dashboard.delete.title"
+      message="dashboard.delete.message"
+      confirm="dashboard.list.delete"
+    />
   `,
 })
 export class DashboardComponent {
@@ -404,12 +432,12 @@ export class DashboardComponent {
   private readonly transloco = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
   private readonly today = inject(TODAY);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly confirm = viewChild.required(ConfirmModalComponent);
 
   protected readonly sports = SPORTS;
+  protected readonly chartTheme = CHART_THEME;
 
   protected readonly handset = toSignal(
     inject(BreakpointObserver)
@@ -433,6 +461,8 @@ export class DashboardComponent {
   private readonly statsLoading = signal(true);
   private readonly listLoading = signal(true);
   protected readonly deletingId = signal<number | null>(null);
+  /** Chiave Transloco dell'ultimo errore di eliminazione. */
+  protected readonly deleteError = signal<string | null>(null);
 
   protected readonly loading = computed(() => this.statsLoading() || this.listLoading());
   /** Chiave Transloco del primo errore di caricamento. */
@@ -569,23 +599,13 @@ export class DashboardComponent {
   protected readonly elevation = formatElevation;
   protected readonly heartRate = formatHeartRate;
 
-  protected confirmDelete(activity: Activity): void {
-    this.dialog
-      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
-        data: {
-          title: 'dashboard.delete.title',
-          message: 'dashboard.delete.message',
-          confirm: 'dashboard.list.delete',
-        },
-      })
-      .afterClosed()
-      .subscribe((confirmed) => {
-        if (confirmed === true) this.remove(activity);
-      });
+  protected async confirmDelete(activity: Activity): Promise<void> {
+    if (await this.confirm().ask()) this.remove(activity);
   }
 
   private remove(activity: Activity): void {
     this.deletingId.set(activity.id);
+    this.deleteError.set(null);
     this.activityApi
       .delete(activity.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -600,11 +620,7 @@ export class DashboardComponent {
         },
         error: (err: unknown) => {
           this.deletingId.set(null);
-          this.snackBar.open(
-            this.transloco.translate(errorKey(err)),
-            this.transloco.translate('common.close'),
-            { duration: 6000 },
-          );
+          this.deleteError.set(errorKey(err));
         },
       });
   }
