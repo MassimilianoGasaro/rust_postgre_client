@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Allenamento"
+    "title": "VO2maxxy"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -18,7 +18,9 @@
     "language": "Lingua",
     "userMenu": "Menu utente",
     "logout": "Esci",
-    "menuPendingOne": "Apri il menu (1 richiesta in attesa)"
+    "menuPendingOne": "Apri il menu (1 richiesta in attesa)",
+    "closeMenu": "Chiudi il menu",
+    "navigation": "Navigazione principale"
   },
   "import": {
     "title": "Importa attività",
@@ -55,6 +57,8 @@
     "instructionsSingle": "Esporta il file originale dell'attività da Garmin Connect oppure dall'app COROS, poi caricalo qui. Sono accettati i formati FIT, GPX e TCX.",
     "instructionsAllTitle": "Tutte le attività Garmin",
     "instructionsAll": "Richiedi a Garmin l'esportazione completa dei dati del tuo account e carica qui il file ZIP così com'è, senza estrarlo.",
+    "instructionsCorosTitle": "Tutte le attività COROS",
+    "instructionsCoros": "Richiedi l'esportazione dei dati dal tuo account COROS: riceverai un file ZIP con un file per ogni allenamento. Caricalo qui così com'è, senza estrarlo.",
     "counts": {
       "imported": {
         "one": "importata",
@@ -98,7 +102,12 @@
     "passwordMismatch": "Le password non coincidono",
     "resetSubmit": "Salva la password",
     "requestNewLink": "Richiedi un nuovo link",
-    "passwordResetDone": "Password aggiornata: accedi con la nuova password."
+    "passwordResetDone": "Password aggiornata: accedi con la nuova password.",
+    "loginSubtitle": "Bentornato, riprendi i tuoi allenamenti",
+    "registerSubtitle": "Tutti i tuoi allenamenti in un unico posto",
+    "emailPlaceholder": "nome@esempio.com",
+    "show": "Mostra",
+    "hide": "Nascondi"
   },
   "common": {
     "cancel": "Annulla",
@@ -236,6 +245,7 @@
     "accountTitle": "Account",
     "preferencesTitle": "Preferenze",
     "physioTitle": "Dati fisiologici",
+    "physioHint": "Usati per le zone di frequenza cardiaca e per la sezione Forma fisica.",
     "email": "Email",
     "username": "Nome utente",
     "newPassword": "Nuova password",
@@ -276,7 +286,8 @@
       "title": "Elimina account",
       "message": "Il tuo account e tutti i tuoi dati verranno eliminati definitivamente. L'operazione non può essere annullata. Inserisci la password per confermare.",
       "password": "Password",
-      "confirm": "Elimina definitivamente"
+      "confirm": "Elimina definitivamente",
+      "hint": "Rimuove definitivamente l'account e tutti i tuoi dati."
     }
   },
   "myCoach": {
@@ -284,6 +295,7 @@
     "loading": "Caricamento in corso…",
     "request": {
       "title": "Collegati a un allenatore",
+      "hint": "Il tuo allenatore potrà vedere le tue attività e la tua dashboard, in sola lettura.",
       "label": "Email o nome utente dell'allenatore",
       "send": "Invia richiesta"
     },
@@ -294,7 +306,8 @@
     },
     "active": {
       "title": "Il tuo allenatore",
-      "text": "{{coach}} ti segue dal {{date}}.",
+      "since": "Ti segue dal {{date}}",
+      "hint": "Vede le tue attività in sola lettura. Puoi togliergli l'accesso quando vuoi.",
       "revoke": "Revoca accesso",
       "revokeTitle": "Revoca accesso",
       "revokeMessage": "L'allenatore non potrà più vedere i tuoi dati. Vuoi continuare?"
@@ -313,7 +326,7 @@
       "title": "Richieste in attesa",
       "loading": "Caricamento in corso…",
       "empty": "Nessuna richiesta in attesa.",
-      "text": "{{athlete}} · richiesta del {{date}}",
+      "since": "richiesta del {{date}}",
       "accept": "Accetta",
       "reject": "Rifiuta",
       "rejectTitle": "Rifiuta richiesta",
@@ -330,19 +343,6 @@
       "back": "Torna agli atleti",
       "title": "Dashboard di {{athlete}}"
     }
-  },
-  "datepicker": {
-    "calendar": "Calendario",
-    "open": "Apri il calendario",
-    "close": "Chiudi il calendario",
-    "prevMonth": "Mese precedente",
-    "nextMonth": "Mese successivo",
-    "prevYear": "Anno precedente",
-    "nextYear": "Anno successivo",
-    "prevMultiYear": "Intervallo di anni precedente",
-    "nextMultiYear": "Intervallo di anni successivo",
-    "switchToMonth": "Scegli il mese",
-    "switchToMultiYear": "Scegli l'anno"
   },
   "errors": {
     "ACCOUNT_DISABLED": "Questo account è disattivato.",

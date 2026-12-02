@@ -175,7 +175,6 @@ describe('DashboardComponent', () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
-    document.querySelectorAll('.cdk-overlay-container > *').forEach((n) => n.remove());
   });
 
   describe('range and requests', () => {
@@ -477,6 +476,16 @@ describe('DashboardComponent', () => {
       ctrl.verify();
     });
 
+    it('opens the native confirmation dialog', async () => {
+      const { el, fixture, load } = await setup();
+      await load(stats(), page([activity(7)]));
+      expect(el.querySelector('dialog')!.open).toBe(false);
+      q<HTMLButtonElement>(el, 'delete-7')!.click();
+      fixture.detectChanges();
+      expect(el.querySelector('dialog')!.open).toBe(true);
+      expect(el.querySelector('dialog')!.textContent).toContain(itJson.dashboard.delete.title);
+    });
+
     it('cancelling the dialog does not delete', async () => {
       const { el, fixture, ctrl, load } = await setup();
       await load(stats(), page([activity(7)]));
@@ -485,7 +494,7 @@ describe('DashboardComponent', () => {
       ctrl.expectNone({ method: 'DELETE', url: '/api/activities/7' });
     });
 
-    it('shows a delete error in a snackbar', async () => {
+    it('shows a delete error in the page', async () => {
       const { el, fixture, ctrl, load } = await setup();
       await load(stats(), page([activity(7)]));
       q<HTMLButtonElement>(el, 'delete-7')!.click();
@@ -499,8 +508,9 @@ describe('DashboardComponent', () => {
       );
       fixture.detectChanges();
       await fixture.whenStable();
-      const snack = document.querySelector('.mat-mdc-snack-bar-container');
-      expect(snack?.textContent).toContain(itJson.errors.NOT_FOUND);
+      expect(q(el, 'delete-error')!.textContent).toContain(itJson.errors.NOT_FOUND);
+      // il bottone torna attivo per riprovare
+      expect(q<HTMLButtonElement>(el, 'delete-7')!.disabled).toBe(false);
     });
 
     it('readOnly hides the delete buttons', async () => {

@@ -2,10 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideEchartsCore } from 'ngx-echarts';
 import { of } from 'rxjs';
 import { AthleteDashboardPage } from './athlete-dashboard.page';
@@ -74,7 +73,6 @@ const fakeChart = {
 };
 
 async function setup(url: string) {
-  const snackOpen = vi.fn();
   TestBed.configureTestingModule({
     imports: [translocoTesting()],
     providers: [
@@ -86,7 +84,6 @@ async function setup(url: string) {
       ]),
       provideEchartsCore({ echarts: { init: () => fakeChart } }),
       { provide: TODAY, useValue: () => new Date(2026, 10, 22, 15, 30) },
-      { provide: MatSnackBar, useValue: { open: snackOpen } },
       {
         provide: BreakpointObserver,
         useValue: { observe: () => of({ matches: false, breakpoints: {} }) },
@@ -94,6 +91,8 @@ async function setup(url: string) {
     ],
   });
   stubFitnessSection();
+  // si osserva il reindirizzamento all'elenco atleti con lo stato "accesso negato"
+  const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
   const ctrl = TestBed.inject(HttpTestingController);
   const harness = await RouterTestingHarness.create();
   const settle = async () => {
@@ -102,10 +101,18 @@ async function setup(url: string) {
     harness.detectChanges();
   };
   await harness.navigateByUrl(url);
-  return { harness, ctrl, snackOpen, settle, el: harness.routeNativeElement as HTMLElement };
+  return { harness, ctrl, navigate, settle, el: harness.routeNativeElement as HTMLElement };
 }
 
 type Ctx = Awaited<ReturnType<typeof setup>>;
+
+/** Reindirizzamenti verso /coach/athletes con l'avviso di accesso negato. */
+const denials = (ctx: Ctx) =>
+  ctx.navigate.mock.calls.filter(
+    ([commands, extras]) =>
+      JSON.stringify(commands) === JSON.stringify(['/coach/athletes']) &&
+      (extras?.state as { accessDenied?: boolean } | undefined)?.accessDenied === true,
+  ).length;
 
 const statsReq = (ctrl: HttpTestingController) =>
   ctrl.expectOne((r) => r.url === '/api/stats/summary');
@@ -139,7 +146,6 @@ describe('AthleteDashboardPage', () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
-    document.querySelectorAll('.cdk-overlay-container > *').forEach((n) => n.remove());
   });
 
   it('shows the athlete username in the header and loads the dashboard for that athlete', async () => {
@@ -173,25 +179,24 @@ describe('AthleteDashboardPage', () => {
     expect(ctx.el.querySelector('[data-testid="delete-1"]')).toBeNull();
   });
 
-  it('redirects with a snackbar when the id is not among the active athletes', async () => {
+  it('redirects with the access-denied notice when the id is not among the active athletes', async () => {
     const ctx = await setup('/coach/athletes/99');
     ctx.ctrl.expectOne('/api/athletes').flush([athlete(5, 'mario')]);
     await ctx.settle();
-    expect(ctx.snackOpen).toHaveBeenCalledTimes(1);
-    expect(ctx.snackOpen.mock.calls[0][0]).toBe(itJson.errors.ATHLETE_ACCESS_DENIED);
+    expect(denials(ctx)).toBe(1);
     expect(TestBed.inject(Location).path()).toBe('/coach/athletes');
     ctx.ctrl.expectNone((r) => r.url === '/api/stats/summary');
   });
 
-  it('redirects with a snackbar when the id is not a valid number', async () => {
+  it('redirects with the access-denied notice when the id is not a valid number', async () => {
     const ctx = await setup('/coach/athletes/abc');
     ctx.ctrl.expectOne('/api/athletes').flush([athlete(5, 'mario')]);
     await ctx.settle();
-    expect(ctx.snackOpen).toHaveBeenCalledTimes(1);
+    expect(denials(ctx)).toBe(1);
     expect(TestBed.inject(Location).path()).toBe('/coach/athletes');
   });
 
-  it('403 ATHLETE_ACCESS_DENIED while loading the dashboard shows one snackbar and redirects', async () => {
+  it('403 ATHLETE_ACCESS_DENIED while loading the dashboard redirects once with the notice', async () => {
     const ctx = await setup('/coach/athletes/5');
     ctx.ctrl.expectOne('/api/athletes').flush([athlete(5, 'mario')]);
     await ctx.settle();
@@ -199,8 +204,7 @@ describe('AthleteDashboardPage', () => {
     statsReq(ctx.ctrl).flush(e.body, e.opts);
     listReq(ctx.ctrl).flush(e.body, e.opts);
     await ctx.settle();
-    expect(ctx.snackOpen).toHaveBeenCalledTimes(1);
-    expect(ctx.snackOpen.mock.calls[0][0]).toBe(itJson.errors.ATHLETE_ACCESS_DENIED);
+    expect(denials(ctx)).toBe(1);
     expect(TestBed.inject(Location).path()).toBe('/coach/athletes');
   });
 
@@ -210,7 +214,7 @@ describe('AthleteDashboardPage', () => {
     ctx.ctrl.expectOne('/api/athletes').flush(e.body, e.opts);
     await ctx.settle();
     expect(ctx.el.textContent).toContain(itJson.errors.INTERNAL);
-    expect(ctx.snackOpen).not.toHaveBeenCalled();
+    expect(denials(ctx)).toBe(0);
     ctx.ctrl.expectNone((r) => r.url === '/api/stats/summary');
   });
 

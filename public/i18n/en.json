@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Training"
+    "title": "VO2maxxy"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -18,7 +18,9 @@
     "language": "Language",
     "userMenu": "User menu",
     "logout": "Log out",
-    "menuPendingOne": "Open menu (1 pending request)"
+    "menuPendingOne": "Open menu (1 pending request)",
+    "closeMenu": "Close menu",
+    "navigation": "Main navigation"
   },
   "import": {
     "title": "Import activities",
@@ -55,6 +57,8 @@
     "instructionsSingle": "Export the original file of the activity from Garmin Connect or from the COROS app, then upload it here. FIT, GPX and TCX formats are accepted.",
     "instructionsAllTitle": "All your Garmin activities",
     "instructionsAll": "Request a full export of your Garmin account data and upload the ZIP file here as is, without extracting it.",
+    "instructionsCorosTitle": "All your COROS activities",
+    "instructionsCoros": "Request a data export from your COROS account: you will receive a ZIP file with one file per workout. Upload it here as it is, without extracting it.",
     "counts": {
       "imported": {
         "one": "imported",
@@ -98,7 +102,12 @@
     "passwordMismatch": "The passwords don't match",
     "resetSubmit": "Save password",
     "requestNewLink": "Request a new link",
-    "passwordResetDone": "Password updated: sign in with your new password."
+    "passwordResetDone": "Password updated: sign in with your new password.",
+    "loginSubtitle": "Welcome back, pick up your training",
+    "registerSubtitle": "All your training in one place",
+    "emailPlaceholder": "name@example.com",
+    "show": "Show",
+    "hide": "Hide"
   },
   "common": {
     "cancel": "Cancel",
@@ -236,6 +245,7 @@
     "accountTitle": "Account",
     "preferencesTitle": "Preferences",
     "physioTitle": "Physiological data",
+    "physioHint": "Used for heart rate zones and for the Fitness section.",
     "email": "Email",
     "username": "Username",
     "newPassword": "New password",
@@ -276,7 +286,8 @@
       "title": "Delete account",
       "message": "Your account and all your data will be permanently deleted. This cannot be undone. Enter your password to confirm.",
       "password": "Password",
-      "confirm": "Delete permanently"
+      "confirm": "Delete permanently",
+      "hint": "Permanently removes your account and all your data."
     }
   },
   "myCoach": {
@@ -284,6 +295,7 @@
     "loading": "Loading…",
     "request": {
       "title": "Connect to a coach",
+      "hint": "Your coach will be able to see your activities and your dashboard, read-only.",
       "label": "Coach's email or username",
       "send": "Send request"
     },
@@ -294,7 +306,8 @@
     },
     "active": {
       "title": "Your coach",
-      "text": "{{coach}} has been following you since {{date}}.",
+      "since": "Following you since {{date}}",
+      "hint": "They see your activities read-only. You can remove their access at any time.",
       "revoke": "Revoke access",
       "revokeTitle": "Revoke access",
       "revokeMessage": "The coach will no longer be able to see your data. Do you want to continue?"
@@ -313,7 +326,7 @@
       "title": "Pending requests",
       "loading": "Loading…",
       "empty": "No pending requests.",
-      "text": "{{athlete}} · requested on {{date}}",
+      "since": "requested on {{date}}",
       "accept": "Accept",
       "reject": "Reject",
       "rejectTitle": "Reject request",
@@ -330,19 +343,6 @@
       "back": "Back to athletes",
       "title": "{{athlete}}'s dashboard"
     }
-  },
-  "datepicker": {
-    "calendar": "Calendar",
-    "open": "Open calendar",
-    "close": "Close calendar",
-    "prevMonth": "Previous month",
-    "nextMonth": "Next month",
-    "prevYear": "Previous year",
-    "nextYear": "Next year",
-    "prevMultiYear": "Previous range of years",
-    "nextMultiYear": "Next range of years",
-    "switchToMonth": "Choose month",
-    "switchToMultiYear": "Choose year"
   },
   "errors": {
     "ACCOUNT_DISABLED": "This account is disabled.",

@@ -9,19 +9,20 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { map } from 'rxjs';
 import { CoachLinkApi } from '../../core/api/coach-link-api';
 import { errorKey } from '../../core/api/errors';
 import { LinkedAthlete } from '../../core/api/models';
 import { DashboardComponent } from '../dashboard/dashboard.component';
+import type { AthletesNavigationState } from './athletes.page';
 
 /** Pagina /coach/athletes/:id: dashboard in sola lettura di un atleta seguito dal coach. */
 @Component({
   selector: 'app-athlete-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DashboardComponent, RouterLink, TranslocoPipe],
+  host: { class: 'ui-page' },
   styles: `
     .head {
       max-width: 1100px;
@@ -30,28 +31,31 @@ import { DashboardComponent } from '../dashboard/dashboard.component';
     .back {
       display: inline-flex;
       align-items: center;
-      min-height: 48px;
+      min-height: 40px;
+      font-size: 13.5px;
     }
-    h1 {
+    .ui-h1 {
       margin: 0;
-      font: var(--mat-sys-headline-medium);
     }
-    .error {
-      color: var(--mat-sys-error);
+    .ui-alert,
+    .ui-muted {
+      margin-top: 12px;
     }
   `,
   template: `
     <div class="head">
-      <a class="back" routerLink="/coach/athletes" data-testid="back">{{
+      <a class="ui-link back" routerLink="/coach/athletes" data-testid="back">{{
         'coach.athlete.back' | transloco
       }}</a>
       @if (athlete(); as a) {
-        <h1>{{ 'coach.athlete.title' | transloco: { athlete: a.username } }}</h1>
+        <h1 class="ui-h1">{{ 'coach.athlete.title' | transloco: { athlete: a.username } }}</h1>
       }
       @if (error()) {
-        <p class="error" role="alert" data-testid="error">{{ error()! | transloco }}</p>
+        <p class="ui-alert ui-alert--error" role="alert" data-testid="error">
+          {{ error()! | transloco }}
+        </p>
       } @else if (athletes() === null) {
-        <p>{{ 'coach.athlete.loading' | transloco }}</p>
+        <p class="ui-muted">{{ 'coach.athlete.loading' | transloco }}</p>
       }
     </div>
     <!-- Un solo elemento chiave: cambiando atleta la dashboard viene ricreata e riparte dai default
@@ -63,8 +67,8 @@ import { DashboardComponent } from '../dashboard/dashboard.component';
 })
 export class AthleteDashboardPage {
   private readonly router = inject(Router);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly transloco = inject(TranslocoService);
+  /** Evita due reindirizzamenti se il 403 arriva sia da statistiche sia dall'elenco. */
+  private denied = false;
 
   /** Id dalla rotta; null se non è un intero positivo. */
   private readonly athleteId = toSignal(
@@ -106,12 +110,11 @@ export class AthleteDashboardPage {
     });
   }
 
+  /** Torna all'elenco atleti, che mostra l'avviso "accesso negato" (una volta sola). */
   protected deny(): void {
-    this.snackBar.open(
-      this.transloco.translate('errors.ATHLETE_ACCESS_DENIED'),
-      this.transloco.translate('common.close'),
-      { duration: 6000 },
-    );
-    void this.router.navigate(['/coach/athletes']);
+    if (this.denied) return;
+    this.denied = true;
+    const state: AthletesNavigationState = { accessDenied: true };
+    void this.router.navigate(['/coach/athletes'], { state });
   }
 }

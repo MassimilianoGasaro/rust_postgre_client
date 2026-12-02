@@ -117,7 +117,7 @@ describe('buildPatch', () => {
         ftpWatts: null,
         thresholdPace: '',
         sex: '',
-        birthDate: null,
+        birthDate: '',
       },
       true,
     );
@@ -149,9 +149,9 @@ describe('buildPatch', () => {
     expect(buildPatch(m, base(m), true)).toEqual({});
   });
 
-  it('formats the birth date as YYYY-MM-DD without UTC shift', () => {
+  it('sends the native ISO birth date as is', () => {
     const m = me();
-    expect(buildPatch(m, { ...base(m), birthDate: new Date(1991, 0, 2) }, true)).toEqual({
+    expect(buildPatch(m, { ...base(m), birthDate: '1991-01-02' }, true)).toEqual({
       birth_date: '1991-01-02',
     });
   });

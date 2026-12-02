@@ -66,6 +66,12 @@ function clickUpload(ctx: Ctx) {
   ctx.fixture.detectChanges();
 }
 
+/** Riepilogo come testo: i tre contatori separati da virgola. */
+const summaryText = (ctx: Ctx) =>
+  Array.from(q(ctx.el, 'summary')!.querySelectorAll('.count'))
+    .map((c) => c.textContent!.trim().replace(/\s+/g, ' '))
+    .join(', ');
+
 const postReq = (ctx: Ctx) => ctx.ctrl.expectOne({ method: 'POST', url: '/api/imports' });
 
 describe('ImportPage', () => {
@@ -188,7 +194,7 @@ describe('ImportPage', () => {
     expect(results.textContent).toContain(itJson.import.status.imported);
     expect(results.textContent).toContain(itJson.import.status.failed);
     expect(results.textContent).toContain(itJson.errors.PARSE_ERROR);
-    expect(q(ctx.el, 'summary')!.textContent).toContain('1 importata, 0 duplicate, 1 errore');
+    expect(summaryText(ctx)).toBe('1 importata, 0 duplicate, 1 errore');
 
     // polling concluso: nessun'altra GET, ma la lista dei recenti viene aggiornata
     ctx.ctrl.expectOne({ method: 'GET', url: '/api/imports' }).flush([imp(7, 'completed')]);
@@ -213,7 +219,7 @@ describe('ImportPage', () => {
     ctx.ctrl.expectOne({ method: 'GET', url: '/api/imports' }).flush([]);
     ctx.fixture.detectChanges();
     expect(q(ctx.el, 'results')!.textContent).toContain(itJson.import.duplicateNote);
-    expect(q(ctx.el, 'summary')!.textContent).toContain('0 importate, 1 duplicata, 0 errori');
+    expect(summaryText(ctx)).toBe('0 importate, 1 duplicata, 0 errori');
   });
 
   it('shows UPLOAD_TOO_LARGE on a 413', () => {
@@ -342,14 +348,15 @@ describe('ImportPage', () => {
     clickUpload(ctx);
     const req = postReq(ctx);
     const bar = () => q(ctx.el, 'progress')!;
-    expect(bar().classList.contains('mdc-linear-progress--indeterminate')).toBe(true);
+    expect(bar().classList.contains('ui-progress--determinate')).toBe(false);
     req.event({ type: HttpEventType.UploadProgress, loaded: 10 });
     ctx.fixture.detectChanges();
-    expect(bar().classList.contains('mdc-linear-progress--indeterminate')).toBe(true);
+    expect(bar().classList.contains('ui-progress--determinate')).toBe(false);
     req.event({ type: HttpEventType.UploadProgress, loaded: 50, total: 100 });
     ctx.fixture.detectChanges();
-    expect(bar().classList.contains('mdc-linear-progress--indeterminate')).toBe(false);
+    expect(bar().classList.contains('ui-progress--determinate')).toBe(true);
     expect(bar().getAttribute('aria-valuenow')).toBe('50');
+    expect(bar().style.getPropertyValue('--value')).toBe('50%');
   });
 
   it('does not cancel a slow poll request nor issue a second one while it is in flight', () => {
@@ -373,7 +380,7 @@ describe('ImportPage', () => {
     );
     ctx.ctrl.expectOne({ method: 'GET', url: '/api/imports' }).flush([]);
     ctx.fixture.detectChanges();
-    expect(q(ctx.el, 'summary')!.textContent).toContain('1 importata, 0 duplicate, 0 errori');
+    expect(summaryText(ctx)).toBe('1 importata, 0 duplicate, 0 errori');
   });
 
   it('falls back to the generic message for an error code without a translation', () => {
@@ -400,6 +407,8 @@ describe('ImportPage', () => {
     const box = q(el, 'instructions')!;
     expect(box.textContent).toContain(itJson.import.instructionsSingle);
     expect(box.textContent).toContain(itJson.import.instructionsAll);
+    expect(box.textContent).toContain(itJson.import.instructionsCorosTitle);
+    expect(box.textContent).toContain(itJson.import.instructionsCoros);
   });
 
   it('renders per-file results as a table on desktop and as cards on handset', () => {
