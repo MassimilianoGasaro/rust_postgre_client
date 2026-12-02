@@ -175,7 +175,6 @@ describe('DashboardComponent', () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
-    document.querySelectorAll('.cdk-overlay-container > *').forEach((n) => n.remove());
   });
 
   describe('range and requests', () => {
