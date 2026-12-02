@@ -245,6 +245,7 @@
     "accountTitle": "Account",
     "preferencesTitle": "Preferences",
     "physioTitle": "Physiological data",
+    "physioHint": "Used for heart rate zones and for the Fitness section.",
     "email": "Email",
     "username": "Username",
     "newPassword": "New password",
@@ -285,7 +286,8 @@
       "title": "Delete account",
       "message": "Your account and all your data will be permanently deleted. This cannot be undone. Enter your password to confirm.",
       "password": "Password",
-      "confirm": "Delete permanently"
+      "confirm": "Delete permanently",
+      "hint": "Permanently removes your account and all your data."
     }
   },
   "myCoach": {
@@ -339,19 +341,6 @@
       "back": "Back to athletes",
       "title": "{{athlete}}'s dashboard"
     }
-  },
-  "datepicker": {
-    "calendar": "Calendar",
-    "open": "Open calendar",
-    "close": "Close calendar",
-    "prevMonth": "Previous month",
-    "nextMonth": "Next month",
-    "prevYear": "Previous year",
-    "nextYear": "Next year",
-    "prevMultiYear": "Previous range of years",
-    "nextMultiYear": "Next range of years",
-    "switchToMonth": "Choose month",
-    "switchToMultiYear": "Choose year"
   },
   "errors": {
     "ACCOUNT_DISABLED": "This account is disabled.",

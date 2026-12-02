@@ -2,11 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormControl,
@@ -15,25 +15,17 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatButtonModule } from '@angular/material/button';
-import { DateAdapter, MAT_DATE_FORMATS, MAT_NATIVE_DATE_FORMATS } from '@angular/material/core';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { merge } from 'rxjs';
 import { errorKey } from '../../core/api/errors';
 import { Me, UpdateMeRequest } from '../../core/api/models';
 import { UserApi } from '../../core/api/user-api';
 import { AuthService } from '../../core/auth/auth.service';
-import { dateLocale } from '../../core/format/date-locale';
 import { LanguageService } from '../../core/i18n/language.service';
-import { MIN_DATE } from '../../core/time/dates';
-import { DATEPICKER_INTL_PROVIDER } from '../../core/i18n/transloco-datepicker-intl';
-import { LocalDateAdapter } from '../../core/time/local-date-adapter';
+import { MIN_DATE, parseIsoDate, toIsoDate } from '../../core/time/dates';
 import { TODAY } from '../../core/time/today';
+import { IconComponent } from '../../shared/icon.component';
+import { PasswordToggleComponent } from '../../shared/password-toggle.component';
 import { DeleteAccountDialogComponent } from './delete-account-dialog.component';
 import { buildPatch, formValueFrom, paceToSeconds, timezoneOptions } from './profile-form';
 
@@ -50,276 +42,327 @@ const paceValidator = (c: AbstractControl): ValidationErrors | null =>
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
-    MatAutocompleteModule,
-    MatButtonModule,
-    MatDatepickerModule,
-    MatFormFieldModule,
-    MatInputModule,
+    IconComponent,
+    PasswordToggleComponent,
+    DeleteAccountDialogComponent,
     TranslocoPipe,
   ],
-  providers: [
-    DATEPICKER_INTL_PROVIDER,
-    { provide: DateAdapter, useClass: LocalDateAdapter },
-    { provide: MAT_DATE_FORMATS, useValue: MAT_NATIVE_DATE_FORMATS },
-  ],
+  host: { class: 'ui-page' },
   styles: `
     :host {
-      display: block;
-      max-width: 720px;
+      max-width: 820px;
       margin: 0 auto;
     }
-    h1 {
-      margin: 0 0 16px;
-      font: var(--mat-sys-headline-medium);
+    .ui-panel {
+      margin-bottom: 12px;
+      padding: 16px 18px;
     }
-    h2 {
-      margin: 0 0 12px;
-      font: var(--mat-sys-title-medium);
-    }
-    section {
-      margin-bottom: 24px;
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 10px;
+      margin-bottom: 14px;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 0 16px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
     }
-    mat-form-field {
-      width: 100%;
+    .grid.three {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     }
-    .error {
-      color: var(--mat-sys-error);
+    // compare solo quando serve: un segno arancione la distingue
+    .needed {
+      padding-left: 10px;
+      border-left: 2px solid var(--ui-accent);
+    }
+    .save-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      margin: 4px 0 20px;
+    }
+    .save-bar .ui-alert {
+      flex: 1 1 100%;
+    }
+    .ok {
+      margin: 0;
+      font-size: 13px;
+      color: #4ade80;
     }
     .danger {
-      border-top: 1px solid var(--mat-sys-outline-variant);
-      padding-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-color: rgba(229, 72, 77, 0.35);
+    }
+    .danger .ui-muted {
+      margin-top: 4px;
+    }
+    .danger-btn {
+      border-color: rgba(229, 72, 77, 0.55);
+      color: var(--ui-danger);
     }
   `,
   template: `
-    <h1>{{ 'profile.title' | transloco }}</h1>
+    <h1 class="ui-h1">{{ 'profile.title' | transloco }}</h1>
 
     @if (loadError()) {
-      <p class="error" role="alert" data-testid="load-error">{{ loadError()! | transloco }}</p>
+      <p class="ui-alert ui-alert--error" role="alert" data-testid="load-error">
+        {{ loadError()! | transloco }}
+      </p>
     } @else if (me() === null) {
-      <p>{{ 'profile.loading' | transloco }}</p>
+      <div
+        class="ui-progress"
+        role="progressbar"
+        [attr.aria-label]="'profile.loading' | transloco"
+      ></div>
     } @else {
       <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <section>
-          <h2>{{ 'profile.accountTitle' | transloco }}</h2>
+        <section class="ui-panel">
+          <h2 class="ui-h2 head">{{ 'profile.accountTitle' | transloco }}</h2>
           <div class="grid">
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'profile.email' | transloco }}</mat-label>
-              <input
-                matInput
-                type="email"
-                autocomplete="email"
-                data-testid="email"
-                formControlName="email"
-              />
-              @if (form.controls.email.invalid) {
-                <mat-error>{{ 'profile.errors.email' | transloco }}</mat-error>
-              }
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'profile.username' | transloco }}</mat-label>
-              <input
-                matInput
-                type="text"
-                autocomplete="username"
-                data-testid="username"
-                formControlName="username"
-              />
-              @if (form.controls.username.invalid) {
-                <mat-error>{{ 'profile.errors.username' | transloco }}</mat-error>
-              }
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'profile.newPassword' | transloco }}</mat-label>
-              <input
-                matInput
-                type="password"
-                autocomplete="new-password"
-                data-testid="password"
-                formControlName="password"
-              />
-              @if (form.controls.password.invalid) {
-                <mat-error>{{ 'profile.errors.password' | transloco }}</mat-error>
-              } @else {
-                <mat-hint>{{ 'profile.newPasswordHint' | transloco }}</mat-hint>
-              }
-            </mat-form-field>
-            @if (needsCurrentPassword()) {
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'profile.currentPassword' | transloco }}</mat-label>
+            <div class="ui-form-row">
+              <label class="ui-label" for="profile-email">{{ 'profile.email' | transloco }}</label>
+              <div class="ui-field">
+                <app-icon name="mail" />
                 <input
-                  matInput
-                  type="password"
-                  autocomplete="current-password"
-                  data-testid="current-password"
-                  formControlName="currentPassword"
+                  id="profile-email"
+                  type="email"
+                  autocomplete="email"
+                  data-testid="email"
+                  formControlName="email"
                 />
-                <mat-hint>{{ 'profile.currentPasswordHint' | transloco }}</mat-hint>
-              </mat-form-field>
+              </div>
+              @if (showError('email')) {
+                <span class="ui-hint ui-hint--error">{{ 'profile.errors.email' | transloco }}</span>
+              }
+            </div>
+            <div class="ui-form-row">
+              <label class="ui-label" for="profile-username">{{
+                'profile.username' | transloco
+              }}</label>
+              <div class="ui-field">
+                <app-icon name="user" />
+                <input
+                  id="profile-username"
+                  type="text"
+                  autocomplete="username"
+                  data-testid="username"
+                  formControlName="username"
+                />
+              </div>
+              @if (showError('username')) {
+                <span class="ui-hint ui-hint--error">{{
+                  'profile.errors.username' | transloco
+                }}</span>
+              }
+            </div>
+            <div class="ui-form-row">
+              <label class="ui-label" for="profile-password">{{
+                'profile.newPassword' | transloco
+              }}</label>
+              <div class="ui-field">
+                <app-icon name="lock" />
+                <input
+                  #newPw
+                  id="profile-password"
+                  type="password"
+                  autocomplete="new-password"
+                  data-testid="password"
+                  formControlName="password"
+                />
+                <app-password-toggle [target]="newPw" />
+              </div>
+              @if (showError('password')) {
+                <span class="ui-hint ui-hint--error">{{
+                  'profile.errors.password' | transloco
+                }}</span>
+              } @else {
+                <span class="ui-hint">{{ 'profile.newPasswordHint' | transloco }}</span>
+              }
+            </div>
+            @if (needsCurrentPassword()) {
+              <div class="ui-form-row needed">
+                <label class="ui-label" for="profile-current-password">{{
+                  'profile.currentPassword' | transloco
+                }}</label>
+                <div class="ui-field">
+                  <app-icon name="lock" />
+                  <input
+                    #currentPw
+                    id="profile-current-password"
+                    type="password"
+                    autocomplete="current-password"
+                    data-testid="current-password"
+                    formControlName="currentPassword"
+                  />
+                  <app-password-toggle [target]="currentPw" />
+                </div>
+                <span class="ui-hint">{{ 'profile.currentPasswordHint' | transloco }}</span>
+              </div>
             }
           </div>
         </section>
 
-        <section>
-          <h2>{{ 'profile.preferencesTitle' | transloco }}</h2>
+        <section class="ui-panel">
+          <h2 class="ui-h2 head">{{ 'profile.preferencesTitle' | transloco }}</h2>
           <div class="grid">
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'profile.language' | transloco }}</mat-label>
-              <select matNativeControl data-testid="language" formControlName="language">
-                <option value="it">{{ 'profile.languageIt' | transloco }}</option>
-                <option value="en">{{ 'profile.languageEn' | transloco }}</option>
-              </select>
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'profile.timezone' | transloco }}</mat-label>
-              <input
-                matInput
-                type="text"
-                autocomplete="off"
-                data-testid="timezone"
-                formControlName="timezone"
-                [matAutocomplete]="tzAuto"
-              />
-              <mat-autocomplete #tzAuto="matAutocomplete">
+            <div class="ui-form-row">
+              <label class="ui-label" for="profile-language">{{
+                'profile.language' | transloco
+              }}</label>
+              <div class="ui-field">
+                <select id="profile-language" data-testid="language" formControlName="language">
+                  <option value="it">{{ 'profile.languageIt' | transloco }}</option>
+                  <option value="en">{{ 'profile.languageEn' | transloco }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="ui-form-row">
+              <label class="ui-label" for="profile-timezone">{{
+                'profile.timezone' | transloco
+              }}</label>
+              <div class="ui-field">
+                <input
+                  id="profile-timezone"
+                  type="text"
+                  autocomplete="off"
+                  list="profile-timezones"
+                  data-testid="timezone"
+                  formControlName="timezone"
+                />
+              </div>
+              <datalist id="profile-timezones" data-testid="timezone-options">
                 @for (zone of suggestions(); track zone) {
-                  <mat-option [value]="zone">{{ zone }}</mat-option>
+                  <option [value]="zone"></option>
                 }
-              </mat-autocomplete>
-              @if (form.controls.timezone.invalid) {
-                <mat-error>{{ 'profile.errors.timezone' | transloco }}</mat-error>
+              </datalist>
+              @if (showError('timezone')) {
+                <span class="ui-hint ui-hint--error">{{
+                  'profile.errors.timezone' | transloco
+                }}</span>
               }
-            </mat-form-field>
+            </div>
           </div>
         </section>
 
         @if (isAthlete()) {
-          <section>
-            <h2>{{ 'profile.physioTitle' | transloco }}</h2>
-            <div class="grid">
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'profile.birthDate' | transloco }}</mat-label>
-                <input
-                  matInput
-                  data-testid="birth-date"
-                  formControlName="birthDate"
-                  [matDatepicker]="birthPicker"
-                  [min]="minDate"
-                  [max]="maxDate"
-                />
-                <mat-datepicker-toggle matIconSuffix [for]="birthPicker" />
-                <mat-datepicker #birthPicker startView="multi-year" />
-                @if (form.controls.birthDate.invalid) {
-                  <mat-error>{{ 'profile.errors.birthDate' | transloco }}</mat-error>
+          <section class="ui-panel">
+            <div class="head">
+              <h2 class="ui-h2">{{ 'profile.physioTitle' | transloco }}</h2>
+              <span class="ui-muted">{{ 'profile.physioHint' | transloco }}</span>
+            </div>
+            <div class="grid three">
+              <div class="ui-form-row">
+                <label class="ui-label" for="profile-birth-date">{{
+                  'profile.birthDate' | transloco
+                }}</label>
+                <div class="ui-field">
+                  <input
+                    id="profile-birth-date"
+                    type="date"
+                    data-testid="birth-date"
+                    formControlName="birthDate"
+                    [min]="minDate"
+                    [max]="maxDate"
+                  />
+                </div>
+                @if (showError('birthDate')) {
+                  <span class="ui-hint ui-hint--error">{{
+                    'profile.errors.birthDate' | transloco
+                  }}</span>
                 }
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'profile.sex' | transloco }}</mat-label>
-                <select matNativeControl data-testid="sex" formControlName="sex">
-                  <option value="">{{ 'profile.sexUnset' | transloco }}</option>
-                  <option value="male">{{ 'profile.sexMale' | transloco }}</option>
-                  <option value="female">{{ 'profile.sexFemale' | transloco }}</option>
-                  <option value="other">{{ 'profile.sexOther' | transloco }}</option>
-                </select>
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'profile.weight' | transloco }}</mat-label>
-                <input
-                  matInput
-                  type="number"
-                  step="0.1"
-                  inputmode="decimal"
-                  data-testid="weight"
-                  formControlName="weightKg"
-                />
-                @if (form.controls.weightKg.invalid) {
-                  <mat-error>{{ 'profile.errors.positiveNumber' | transloco }}</mat-error>
-                }
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'profile.maxHr' | transloco }}</mat-label>
-                <input
-                  matInput
-                  type="number"
-                  step="1"
-                  inputmode="numeric"
-                  data-testid="max-hr"
-                  formControlName="maxHr"
-                />
-                @if (form.controls.maxHr.invalid) {
-                  <mat-error>{{ 'profile.errors.positiveInteger' | transloco }}</mat-error>
-                }
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'profile.restingHr' | transloco }}</mat-label>
-                <input
-                  matInput
-                  type="number"
-                  step="1"
-                  inputmode="numeric"
-                  data-testid="resting-hr"
-                  formControlName="restingHr"
-                />
-                @if (form.controls.restingHr.invalid) {
-                  <mat-error>{{ 'profile.errors.positiveInteger' | transloco }}</mat-error>
-                }
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'profile.ftp' | transloco }}</mat-label>
-                <input
-                  matInput
-                  type="number"
-                  step="1"
-                  inputmode="numeric"
-                  data-testid="ftp"
-                  formControlName="ftpWatts"
-                />
-                @if (form.controls.ftpWatts.invalid) {
-                  <mat-error>{{ 'profile.errors.positiveInteger' | transloco }}</mat-error>
-                }
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'profile.thresholdPace' | transloco }}</mat-label>
-                <input
-                  matInput
-                  type="text"
-                  autocomplete="off"
-                  placeholder="4:30"
-                  data-testid="pace"
-                  formControlName="thresholdPace"
-                />
-                @if (form.controls.thresholdPace.invalid) {
-                  <mat-error>{{ 'profile.errors.pace' | transloco }}</mat-error>
+              </div>
+              <div class="ui-form-row">
+                <label class="ui-label" for="profile-sex">{{ 'profile.sex' | transloco }}</label>
+                <div class="ui-field">
+                  <select id="profile-sex" data-testid="sex" formControlName="sex">
+                    <option value="">{{ 'profile.sexUnset' | transloco }}</option>
+                    <option value="male">{{ 'profile.sexMale' | transloco }}</option>
+                    <option value="female">{{ 'profile.sexFemale' | transloco }}</option>
+                    <option value="other">{{ 'profile.sexOther' | transloco }}</option>
+                  </select>
+                </div>
+              </div>
+              @for (f of numberFields; track f.control) {
+                <div class="ui-form-row">
+                  <label class="ui-label" [for]="'profile-' + f.testId">{{
+                    f.label | transloco
+                  }}</label>
+                  <div class="ui-field">
+                    <input
+                      type="number"
+                      [id]="'profile-' + f.testId"
+                      [step]="f.step"
+                      [attr.inputmode]="f.step === 1 ? 'numeric' : 'decimal'"
+                      [attr.data-testid]="f.testId"
+                      [formControlName]="f.control"
+                    />
+                  </div>
+                  @if (showError(f.control)) {
+                    <span class="ui-hint ui-hint--error">{{ f.error | transloco }}</span>
+                  }
+                </div>
+              }
+              <div class="ui-form-row">
+                <label class="ui-label" for="profile-pace">{{
+                  'profile.thresholdPace' | transloco
+                }}</label>
+                <div class="ui-field">
+                  <input
+                    id="profile-pace"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="4:30"
+                    data-testid="pace"
+                    formControlName="thresholdPace"
+                  />
+                </div>
+                @if (showError('thresholdPace')) {
+                  <span class="ui-hint ui-hint--error">{{
+                    'profile.errors.pace' | transloco
+                  }}</span>
                 } @else {
-                  <mat-hint>{{ 'profile.thresholdPaceHint' | transloco }}</mat-hint>
+                  <span class="ui-hint">{{ 'profile.thresholdPaceHint' | transloco }}</span>
                 }
-              </mat-form-field>
+              </div>
             </div>
           </section>
         }
 
-        @if (saveError()) {
-          <p class="error" role="alert" data-testid="save-error">{{ saveError()! | transloco }}</p>
-        }
-        @if (saved()) {
-          <p role="status" data-testid="saved">{{ 'profile.saved' | transloco }}</p>
-        }
-        <button
-          mat-flat-button
-          type="submit"
-          data-testid="save"
-          [disabled]="!canSave() || saving()"
-        >
-          {{ (saving() ? 'profile.saving' : 'profile.save') | transloco }}
-        </button>
+        <div class="save-bar">
+          @if (saveError()) {
+            <p class="ui-alert ui-alert--error" role="alert" data-testid="save-error">
+              {{ saveError()! | transloco }}
+            </p>
+          }
+          @if (saved()) {
+            <p class="ok" role="status" data-testid="saved">✓ {{ 'profile.saved' | transloco }}</p>
+          }
+          <button
+            class="ui-btn"
+            type="submit"
+            data-testid="save"
+            [disabled]="!canSave() || saving()"
+          >
+            {{ (saving() ? 'profile.saving' : 'profile.save') | transloco }}
+          </button>
+        </div>
       </form>
 
-      <section class="danger">
+      <section class="ui-panel danger">
+        <div>
+          <h2 class="ui-h2">{{ 'profile.delete.title' | transloco }}</h2>
+          <p class="ui-muted">{{ 'profile.delete.hint' | transloco }}</p>
+        </div>
         <button
-          mat-stroked-button
+          class="ui-btn ui-btn--secondary danger-btn"
           type="button"
           data-testid="delete-account"
           (click)="deleteAccount()"
@@ -327,6 +370,8 @@ const paceValidator = (c: AbstractControl): ValidationErrors | null =>
           {{ 'profile.delete.button' | transloco }}
         </button>
       </section>
+
+      <app-delete-account-dialog />
     }
   `,
 })
@@ -334,13 +379,43 @@ export class ProfilePage {
   private readonly userApi = inject(UserApi);
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
-  private readonly transloco = inject(TranslocoService);
-  private readonly dialog = inject(MatDialog);
-  private readonly adapter = inject<DateAdapter<Date>>(DateAdapter);
+  private readonly deleteDialog = viewChild(DeleteAccountDialogComponent);
 
-  /** La data di nascita non può essere nel futuro né anteriore al 1900. */
-  protected readonly minDate = MIN_DATE;
-  protected readonly maxDate = inject(TODAY)();
+  /** La data di nascita non può essere nel futuro né anteriore al 1900 (ISO, per il campo nativo). */
+  protected readonly minDate = toIsoDate(MIN_DATE);
+  protected readonly maxDate = toIsoDate(inject(TODAY)());
+
+  /** Campi numerici dei dati fisiologici: stessa struttura, cambiano etichetta e regole. */
+  protected readonly numberFields = [
+    {
+      control: 'weightKg',
+      testId: 'weight',
+      label: 'profile.weight',
+      step: 0.1,
+      error: 'profile.errors.positiveNumber',
+    },
+    {
+      control: 'maxHr',
+      testId: 'max-hr',
+      label: 'profile.maxHr',
+      step: 1,
+      error: 'profile.errors.positiveInteger',
+    },
+    {
+      control: 'restingHr',
+      testId: 'resting-hr',
+      label: 'profile.restingHr',
+      step: 1,
+      error: 'profile.errors.positiveInteger',
+    },
+    {
+      control: 'ftpWatts',
+      testId: 'ftp',
+      label: 'profile.ftp',
+      step: 1,
+      error: 'profile.errors.positiveInteger',
+    },
+  ] as const;
 
   protected readonly me = signal<Me | null>(null);
   protected readonly loadError = signal<string | null>(null);
@@ -351,6 +426,15 @@ export class ProfilePage {
   protected readonly isAthlete = computed(() => this.auth.role() === 'athlete');
 
   private readonly timezones = signal<string[]>(timezoneOptions());
+
+  /** Vuota, oppure una data reale tra il 1900 e oggi. */
+  private readonly birthDateValidator = (c: AbstractControl): ValidationErrors | null => {
+    if (c.value === '' || c.value === null) return null;
+    const date = parseIsoDate(String(c.value));
+    return date !== null && c.value >= this.minDate && c.value <= this.maxDate
+      ? null
+      : { birthDate: true };
+  };
 
   protected readonly form = new FormGroup({
     email: new FormControl('', {
@@ -372,7 +456,7 @@ export class ProfilePage {
         (c) => (this.timezones().includes(c.value) ? null : { timezone: true }),
       ],
     }),
-    birthDate: new FormControl<Date | null>(null),
+    birthDate: new FormControl('', { nonNullable: true, validators: [this.birthDateValidator] }),
     sex: new FormControl('', { nonNullable: true }),
     weightKg: new FormControl<number | null>(null, [Validators.min(0.1)]),
     maxHr: new FormControl<number | null>(null, [Validators.min(1), integerValidator]),
@@ -383,9 +467,6 @@ export class ProfilePage {
 
   /** Contatore incrementato a ogni modifica del form: i segnali derivati si ricalcolano da qui. */
   private readonly formTick = signal(0);
-  private readonly lang = toSignal(this.transloco.langChanges$, {
-    initialValue: this.transloco.getActiveLang(),
-  });
 
   private readonly patch = computed<UpdateMeRequest>(() => {
     this.formTick();
@@ -405,19 +486,18 @@ export class ProfilePage {
     return !this.needsCurrentPassword() || this.form.controls.currentPassword.value !== '';
   });
 
+  /** Suggerimenti del campo fuso orario (datalist nativa). */
   protected readonly suggestions = computed(() => {
     this.formTick();
     const zones = this.timezones();
     const value = this.form.controls.timezone.value;
-    // un valore già valido (es. quello salvato) non filtra: sul focus si vede l'elenco intero
+    // un valore già valido (es. quello salvato) non filtra: si vede l'elenco intero
     if (zones.includes(value)) return zones;
     const text = value.trim().toLowerCase();
     return zones.filter((z) => z.toLowerCase().includes(text)).slice(0, MAX_SUGGESTIONS);
   });
 
   constructor() {
-    // il campo data segue la lingua attiva (formato e parsing gg/mm/aaaa in italiano)
-    effect(() => this.adapter.setLocale(dateLocale(this.lang())));
     merge(this.form.valueChanges, this.form.statusChanges)
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.formTick.update((n) => n + 1));
@@ -434,6 +514,12 @@ export class ProfilePage {
         next: (me) => this.load(me),
         error: (err: unknown) => this.loadError.set(errorKey(err)),
       });
+  }
+
+  /** Il messaggio d'errore di un campo compare solo dopo che l'utente l'ha lasciato. */
+  protected showError(name: keyof typeof this.form.controls): boolean {
+    const control = this.form.controls[name];
+    return control.invalid && control.touched;
   }
 
   protected save(): void {
@@ -466,14 +552,10 @@ export class ProfilePage {
     });
   }
 
-  protected deleteAccount(): void {
-    this.dialog
-      .open<DeleteAccountDialogComponent, void, boolean>(DeleteAccountDialogComponent)
-      .afterClosed()
-      .subscribe((deleted) => {
-        // account eliminato: la sessione non vale più, il logout porta a /login
-        if (deleted === true) this.auth.logout();
-      });
+  protected async deleteAccount(): Promise<void> {
+    const dialog = this.deleteDialog();
+    // account eliminato: la sessione non vale più, il logout porta a /login
+    if (dialog && (await dialog.open())) this.auth.logout();
   }
 
   /** Imposta il profilo caricato come nuovo riferimento e riallinea il form. */

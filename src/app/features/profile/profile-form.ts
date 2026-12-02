@@ -1,5 +1,4 @@
 import { Me, UpdateMeRequest } from '../../core/api/models';
-import { parseIsoDate, toIsoDate } from '../../core/time/dates';
 
 /** Valori del form profilo (campi di testo come stringhe, numeri come `number | null`). */
 export interface ProfileFormValue {
@@ -9,7 +8,8 @@ export interface ProfileFormValue {
   currentPassword: string;
   language: string;
   timezone: string;
-  birthDate: Date | null;
+  /** Data ISO `yyyy-mm-dd` del campo data nativo; stringa vuota se assente. */
+  birthDate: string;
   sex: string;
   weightKg: number | null;
   maxHr: number | null;
@@ -99,7 +99,7 @@ export function formValueFrom(me: Me): ProfileFormValue {
     currentPassword: '',
     language: p.language,
     timezone: p.timezone,
-    birthDate: parseIsoDate(p.birth_date),
+    birthDate: p.birth_date ?? '',
     sex: p.sex ?? '',
     weightKg: p.weight_kg,
     maxHr: p.max_hr,
@@ -132,7 +132,8 @@ export function buildPatch(me: Me, v: ProfileFormValue, isAthlete: boolean): Upd
   if (v.timezone !== p.timezone) patch.timezone = v.timezone;
 
   if (isAthlete) {
-    const birth = v.birthDate === null ? null : toIsoDate(v.birthDate);
+    // il campo nativo dà già la data ISO, senza spostamenti di fuso
+    const birth = v.birthDate === '' ? null : v.birthDate;
     if (birth !== p.birth_date) patch.birth_date = birth;
     const sex = v.sex === '' ? null : v.sex;
     if (sex !== p.sex) patch.sex = sex;
