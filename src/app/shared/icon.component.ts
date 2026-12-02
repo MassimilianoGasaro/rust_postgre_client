@@ -1,6 +1,19 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-export type IconName = 'mail' | 'lock' | 'user' | 'pulse';
+export type IconName =
+  | 'mail'
+  | 'lock'
+  | 'user'
+  | 'pulse'
+  | 'dashboard'
+  | 'upload'
+  | 'user-check'
+  | 'inbox'
+  | 'users'
+  | 'logout'
+  | 'menu'
+  | 'close'
+  | 'chevrons';
 
 /** Icone SVG in linea (tratto `currentColor`): sostituiscono il font Material Icons. */
 @Component({
@@ -42,6 +55,49 @@ export type IconName = 'mail' | 'lock' | 'user' | 'pulse';
         }
         @case ('pulse') {
           <svg:path d="M2 12h4l3-7 4 14 3-7h6" />
+        }
+        @case ('dashboard') {
+          <svg:rect x="3" y="3" width="7" height="9" rx="1" />
+          <svg:rect x="14" y="3" width="7" height="5" rx="1" />
+          <svg:rect x="14" y="12" width="7" height="9" rx="1" />
+          <svg:rect x="3" y="16" width="7" height="5" rx="1" />
+        }
+        @case ('upload') {
+          <svg:path d="M12 15V3" />
+          <svg:path d="m7 8 5-5 5 5" />
+          <svg:path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        }
+        @case ('user-check') {
+          <svg:circle cx="9" cy="7" r="4" />
+          <svg:path d="M2 21a7 7 0 0 1 14 0" />
+          <svg:path d="m16 11 2 2 4-4" />
+        }
+        @case ('inbox') {
+          <svg:path d="M22 12h-6l-2 3h-4l-2-3H2" />
+          <svg:path
+            d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+          />
+        }
+        @case ('users') {
+          <svg:path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <svg:circle cx="9" cy="7" r="4" />
+          <svg:path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <svg:path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        }
+        @case ('logout') {
+          <svg:path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <svg:path d="m16 17 5-5-5-5" />
+          <svg:path d="M21 12H9" />
+        }
+        @case ('menu') {
+          <svg:path d="M4 6h16M4 12h16M4 18h16" />
+        }
+        @case ('close') {
+          <svg:path d="M18 6 6 18M6 6l12 12" />
+        }
+        @case ('chevrons') {
+          <svg:path d="m7 15 5 5 5-5" />
+          <svg:path d="m7 9 5-5 5 5" />
         }
       }
     </svg>
