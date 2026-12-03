@@ -13,6 +13,11 @@
     "pendingBadge": "{{count}} richieste in attesa",
     "pendingBadgeOne": "1 richiesta in attesa"
   },
+  "calendar": {
+    "done": "Svolto",
+    "missed": "Non svolto",
+    "addWorkout": "Aggiungi allenamento"
+  },
   "library": {
     "title": "Libreria",
     "new": "Nuovo modello",

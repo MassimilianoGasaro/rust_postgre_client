@@ -13,6 +13,11 @@
     "pendingBadge": "{{count}} pending requests",
     "pendingBadgeOne": "1 pending request"
   },
+  "calendar": {
+    "done": "Done",
+    "missed": "Missed",
+    "addWorkout": "Add workout"
+  },
   "library": {
     "title": "Library",
     "new": "New template",
