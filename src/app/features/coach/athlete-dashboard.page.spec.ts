@@ -162,6 +162,14 @@ describe('AthleteDashboardPage', () => {
     list.flush(PAGE);
   });
 
+  it('links to the calendar of the athlete', async () => {
+    const ctx = await setup('/coach/athletes/5');
+    await loadAll(ctx, [athlete(5, 'mario')]);
+    const link = ctx.el.querySelector<HTMLAnchorElement>('[data-testid="calendar-link"]')!;
+    expect(link.getAttribute('href')).toBe('/calendar?athlete=5');
+    expect(link.textContent).toContain(itJson.coach.athlete.calendar);
+  });
+
   it('does not request any data until the athlete is known to be accessible', async () => {
     const ctx = await setup('/coach/athletes/5');
     ctx.ctrl.expectNone((r) => r.url === '/api/stats/summary');

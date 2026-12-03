@@ -6,6 +6,7 @@
     "dashboard": "Dashboard",
     "import": "Import",
     "myCoach": "My coach",
+    "calendar": "Calendar",
     "library": "Library",
     "requests": "Requests",
     "athletes": "Athletes",
@@ -16,7 +17,19 @@
   "calendar": {
     "done": "Done",
     "missed": "Missed",
-    "addWorkout": "Add workout"
+    "addWorkout": "Add workout",
+    "title": "Calendar",
+    "athlete": "Athlete",
+    "chooseAthlete": "Choose an athlete",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "today": "Today",
+    "loading": "Loading…",
+    "weekPlanned": "Planned",
+    "weekDone": "Done",
+    "noAthletes": "You have no linked athletes yet.",
+    "goToAthletes": "Go to athletes",
+    "invalidAthlete": "The athlete in the link is not valid. Choose one from the list."
   },
   "library": {
     "title": "Library",
@@ -363,7 +376,8 @@
     "athlete": {
       "loading": "Loading…",
       "back": "Back to athletes",
-      "title": "{{athlete}}'s dashboard"
+      "title": "{{athlete}}'s dashboard",
+      "calendar": "Calendar"
     }
   },
   "errors": {

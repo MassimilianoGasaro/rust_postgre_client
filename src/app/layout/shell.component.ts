@@ -36,11 +36,13 @@ const NAV_ITEMS: Record<Role, NavItem[]> = {
     { link: '/dashboard', icon: 'dashboard', label: 'nav.dashboard' },
     { link: '/import', icon: 'upload', label: 'nav.import' },
     { link: '/my-coach', icon: 'user-check', label: 'nav.myCoach' },
+    { link: '/calendar', icon: 'calendar', label: 'nav.calendar' },
     { link: '/library', icon: 'library', label: 'nav.library' },
   ],
   coach: [
     { link: '/coach/requests', icon: 'inbox', label: 'nav.requests', pendingBadge: true },
     { link: '/coach/athletes', icon: 'users', label: 'nav.athletes' },
+    { link: '/calendar', icon: 'calendar', label: 'nav.calendar' },
     { link: '/library', icon: 'library', label: 'nav.library' },
   ],
 };

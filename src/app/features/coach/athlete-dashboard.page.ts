@@ -37,6 +37,13 @@ import type { AthletesNavigationState } from './athletes.page';
     .ui-h1 {
       margin: 0;
     }
+    .calendar {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      margin-top: 4px;
+      font-size: 13.5px;
+    }
     .ui-alert,
     .ui-muted {
       margin-top: 12px;
@@ -49,6 +56,13 @@ import type { AthletesNavigationState } from './athletes.page';
       }}</a>
       @if (athlete(); as a) {
         <h1 class="ui-h1">{{ 'coach.athlete.title' | transloco: { athlete: a.username } }}</h1>
+        <a
+          class="ui-link calendar"
+          routerLink="/calendar"
+          [queryParams]="{ athlete: a.id }"
+          data-testid="calendar-link"
+          >{{ 'coach.athlete.calendar' | transloco }}</a
+        >
       }
       @if (error()) {
         <p class="ui-alert ui-alert--error" role="alert" data-testid="error">

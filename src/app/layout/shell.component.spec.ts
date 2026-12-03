@@ -160,6 +160,17 @@ describe('ShellComponent', () => {
     }
   });
 
+  it('shows the Calendar item to both roles, right before Library', () => {
+    for (const role of ['athlete', 'coach'] as const) {
+      TestBed.resetTestingModule();
+      const { el } = setup(role, false);
+      const texts = navTexts(el);
+      expect(texts.indexOf(itJson.nav.calendar)).toBe(texts.indexOf(itJson.nav.library) - 1);
+      const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('a[data-testid="nav-link"]'));
+      expect(links.some((a) => a.getAttribute('href') === '/calendar')).toBe(true);
+    }
+  });
+
   describe('pending requests badge', () => {
     const PENDING = '/api/coach-links?status=pending';
 

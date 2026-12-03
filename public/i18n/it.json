@@ -6,6 +6,7 @@
     "dashboard": "Dashboard",
     "import": "Importa",
     "myCoach": "Il mio allenatore",
+    "calendar": "Calendario",
     "library": "Libreria",
     "requests": "Richieste",
     "athletes": "Atleti",
@@ -16,7 +17,19 @@
   "calendar": {
     "done": "Svolto",
     "missed": "Non svolto",
-    "addWorkout": "Aggiungi allenamento"
+    "addWorkout": "Aggiungi allenamento",
+    "title": "Calendario",
+    "athlete": "Atleta",
+    "chooseAthlete": "Scegli un atleta",
+    "prevWeek": "Settimana precedente",
+    "nextWeek": "Settimana successiva",
+    "today": "Oggi",
+    "loading": "Caricamento in corso…",
+    "weekPlanned": "Previsto",
+    "weekDone": "Svolto",
+    "noAthletes": "Non hai ancora atleti collegati.",
+    "goToAthletes": "Vai agli atleti",
+    "invalidAthlete": "L’atleta indicato non è valido. Scegline uno dall’elenco."
   },
   "library": {
     "title": "Libreria",
@@ -363,7 +376,8 @@
     "athlete": {
       "loading": "Caricamento in corso…",
       "back": "Torna agli atleti",
-      "title": "Dashboard di {{athlete}}"
+      "title": "Dashboard di {{athlete}}",
+      "calendar": "Calendario"
     }
   },
   "errors": {

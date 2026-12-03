@@ -1,0 +1,406 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { EMPTY, catchError, map, of, switchMap } from 'rxjs';
+import { CalendarApi } from '../../core/api/calendar-api';
+import { CoachLinkApi } from '../../core/api/coach-link-api';
+import { errorKey } from '../../core/api/errors';
+import { LinkedAthlete } from '../../core/api/models';
+import { PlannedWorkoutApi } from '../../core/api/planned-workout-api';
+import { ActivitySummary, CalendarData, PlannedWorkout } from '../../core/api/workout-models';
+import { AuthService } from '../../core/auth/auth.service';
+import { dateLocale } from '../../core/format/date-locale';
+import { DistanceKmPipe, DurationPipe } from '../../core/format/format.pipes';
+import { inBounds, parseIsoDate, toIsoDate } from '../../core/time/dates';
+import { TODAY } from '../../core/time/today';
+import { IconComponent } from '../../shared/icon.component';
+import { WorkoutDialogComponent } from '../workouts/workout-dialog.component';
+import { addDays, buildDays, moveWorkout, weekStart, weekTotals } from './calendar-model';
+import { CalendarWeekComponent } from './calendar-week.component';
+
+/** Una richiesta del calendario: atleta (null = utente corrente), lunedì e contatore di ricarica. */
+interface CalendarRequest {
+  athleteId: number | null;
+  from: string;
+  reload: number;
+}
+
+/** Dati caricati, etichettati con la vista (atleta + settimana) a cui appartengono. */
+interface Loaded {
+  key: string;
+  data: CalendarData;
+}
+
+const viewKey = (r: CalendarRequest) => `${r.athleteId ?? 'me'}|${r.from}`;
+
+/** Id positivo dal query param `athlete`; null se assente o non valido. */
+function parseAthleteId(raw: string | null): number | null {
+  if (raw === null || !/^\d+$/.test(raw)) return null;
+  const id = Number(raw);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+const inRange = (iso: string) => {
+  const date = parseIsoDate(iso);
+  return date !== null && inBounds(date);
+};
+
+/**
+ * Pagina /calendar: settimana degli allenamenti dell'utente o, per il coach, dell'atleta scelto
+ * (query param `?athlete=<id>`). Crea, modifica e sposta gli allenamenti pianificati.
+ */
+@Component({
+  selector: 'app-calendar-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    RouterLink,
+    TranslocoPipe,
+    DurationPipe,
+    DistanceKmPipe,
+    IconComponent,
+    CalendarWeekComponent,
+    WorkoutDialogComponent,
+  ],
+  host: { class: 'ui-page' },
+  styles: `
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 16px;
+      margin-bottom: 12px;
+    }
+    header .ui-h1 {
+      margin: 0;
+    }
+    .week-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .week-nav .ui-btn {
+      height: 36px;
+      padding: 0 12px;
+    }
+    .range {
+      min-width: 150px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--ui-text-strong);
+    }
+    .totals {
+      margin: 0 0 12px;
+      color: var(--ui-text-muted);
+      font-size: 13.5px;
+    }
+    .totals strong {
+      color: var(--ui-text);
+      font-weight: 600;
+    }
+    .ui-alert,
+    .ui-progress,
+    .ui-empty {
+      margin-bottom: 12px;
+    }
+  `,
+  template: `
+    <header>
+      <h1 class="ui-h1">{{ 'calendar.title' | transloco }}</h1>
+      @if (isCoach() && athletes()?.length) {
+        <span class="ui-select">
+          <select
+            data-testid="athlete-select"
+            [attr.aria-label]="'calendar.athlete' | transloco"
+            (change)="selectAthlete($any($event.target).value)"
+          >
+            @if (!selectedIsListed()) {
+              <option value="" selected disabled>{{ 'calendar.chooseAthlete' | transloco }}</option>
+            }
+            @for (a of athletes(); track a.id) {
+              <option [value]="a.id" [selected]="a.id === athleteId()">{{ a.username }}</option>
+            }
+          </select>
+        </span>
+      }
+      @if (request()) {
+        <div class="week-nav">
+          <button
+            type="button"
+            class="ui-btn ui-btn--secondary"
+            data-testid="prev-week"
+            [attr.aria-label]="'calendar.prevWeek' | transloco"
+            [disabled]="!canPrev()"
+            (click)="shiftWeek(-7)"
+          >
+            <app-icon name="chevron-left" />
+          </button>
+          <span class="range" data-testid="week-range">{{ weekLabel() }}</span>
+          <button
+            type="button"
+            class="ui-btn ui-btn--secondary"
+            data-testid="next-week"
+            [attr.aria-label]="'calendar.nextWeek' | transloco"
+            [disabled]="!canNext()"
+            (click)="shiftWeek(7)"
+          >
+            <app-icon name="chevron-right" />
+          </button>
+          <button
+            type="button"
+            class="ui-btn ui-btn--secondary"
+            data-testid="today"
+            (click)="goToday()"
+          >
+            {{ 'calendar.today' | transloco }}
+          </button>
+        </div>
+      }
+    </header>
+
+    @if (athletesError(); as key) {
+      <p class="ui-alert ui-alert--error" role="alert" data-testid="error">{{ key | transloco }}</p>
+    } @else if (isCoach() && athletes()?.length === 0) {
+      <p class="ui-empty" data-testid="no-athletes">
+        {{ 'calendar.noAthletes' | transloco }}
+        <a class="ui-link" routerLink="/coach/athletes" data-testid="athletes-link">{{
+          'calendar.goToAthletes' | transloco
+        }}</a>
+      </p>
+    } @else {
+      @if (errorMessage(); as key) {
+        <p class="ui-alert ui-alert--error" role="alert" data-testid="error">
+          {{ key | transloco }}
+        </p>
+      }
+      @if (shown()) {
+        <p class="totals" data-testid="week-totals">
+          {{ 'calendar.weekPlanned' | transloco }}
+          <strong>{{ totals().plannedDuration_s | duration }}</strong> ·
+          <strong>{{ totals().plannedDistance_m | distanceKm }}</strong>
+          — {{ 'calendar.weekDone' | transloco }}
+          <strong>{{ totals().doneDuration_s | duration }}</strong> ·
+          <strong>{{ totals().doneDistance_m | distanceKm }}</strong>
+        </p>
+        <app-calendar-week
+          [days]="days()"
+          [today]="todayIso()"
+          (open)="openWorkout($event)"
+          (add)="dialog().openNewPlanned($event, athleteId())"
+          (move)="onMove($event)"
+        />
+      } @else if (request() && !loadError()) {
+        <div
+          class="ui-progress"
+          role="progressbar"
+          data-testid="loading"
+          [attr.aria-label]="'calendar.loading' | transloco"
+        ></div>
+      }
+    }
+
+    <app-workout-dialog (changed)="reload()" />
+  `,
+})
+export class CalendarPage {
+  private readonly calendarApi = inject(CalendarApi);
+  private readonly plannedApi = inject(PlannedWorkoutApi);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly today = inject(TODAY);
+  private readonly transloco = inject(TranslocoService);
+  private readonly auth = inject(AuthService);
+
+  protected readonly dialog = viewChild.required(WorkoutDialogComponent);
+
+  protected readonly isCoach = computed(() => this.auth.role() === 'coach');
+
+  // --- atleta (solo coach) ---
+
+  private readonly athleteParam = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('athlete'))),
+    { requireSync: true },
+  );
+  protected readonly athletes = signal<LinkedAthlete[] | null>(null);
+  protected readonly athletesError = signal<string | null>(null);
+
+  /** Atleta mostrato: null per l'atleta (calendario proprio) o se il param manca o non è valido. */
+  protected readonly athleteId = computed(() =>
+    this.isCoach() ? parseAthleteId(this.athleteParam()) : null,
+  );
+  protected readonly selectedIsListed = computed(() =>
+    (this.athletes() ?? []).some((a) => a.id === this.athleteId()),
+  );
+  private readonly paramError = computed(() =>
+    this.isCoach() && this.athleteParam() !== null && this.athleteId() === null
+      ? 'calendar.invalidAthlete'
+      : null,
+  );
+
+  // --- settimana ---
+
+  protected readonly todayIso = signal(toIsoDate(this.today()));
+  protected readonly weekFrom = signal(weekStart(this.todayIso()));
+  protected readonly canPrev = computed(() => inRange(addDays(this.weekFrom(), -7)));
+  protected readonly canNext = computed(() => inRange(addDays(this.weekFrom(), 13)));
+
+  private readonly lang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
+  protected readonly weekLabel = computed(() => {
+    const from = parseIsoDate(this.weekFrom())!;
+    const to = parseIsoDate(addDays(this.weekFrom(), 6))!;
+    return new Intl.DateTimeFormat(dateLocale(this.lang()), {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).formatRange(from, to);
+  });
+
+  // --- dati ---
+
+  private readonly reloads = signal(0);
+
+  /** Richiesta da fare; null finché il coach non ha un atleta valido scelto fra i suoi. */
+  protected readonly request = computed<CalendarRequest | null>(() => {
+    const from = this.weekFrom();
+    const reload = this.reloads();
+    if (!this.isCoach()) return { athleteId: null, from, reload };
+    const id = this.athleteId();
+    if (id === null || !this.athletes()?.length) return null;
+    return { athleteId: id, from, reload };
+  });
+
+  private readonly loaded = signal<Loaded | null>(null);
+  protected readonly loadError = signal<string | null>(null);
+  private readonly moveError = signal<string | null>(null);
+  protected readonly errorMessage = computed(
+    () => this.paramError() ?? this.loadError() ?? this.moveError(),
+  );
+
+  /** Dati della vista corrente: mai quelli di un altro atleta o di un'altra settimana. */
+  protected readonly shown = computed(() => {
+    const req = this.request();
+    const loaded = this.loaded();
+    return req && loaded && loaded.key === viewKey(req) ? loaded.data : null;
+  });
+  protected readonly days = computed(() =>
+    buildDays(this.shown(), this.weekFrom(), addDays(this.weekFrom(), 6)),
+  );
+  protected readonly totals = computed(() => weekTotals(this.days()));
+
+  constructor() {
+    if (this.isCoach()) {
+      inject(CoachLinkApi)
+        .athletes()
+        .pipe(takeUntilDestroyed())
+        .subscribe({
+          next: (list) => this.athletes.set(list),
+          error: (err: unknown) => this.athletesError.set(errorKey(err)),
+        });
+    }
+
+    // coach senza ?athlete: si sceglie il primo atleta dell'elenco
+    effect(() => {
+      const list = this.athletes();
+      if (!this.isCoach() || !list?.length || this.athleteParam() !== null) return;
+      untracked(() => this.navigateToAthlete(list[0].id, true));
+    });
+
+    // una sola richiesta attiva: cambiando atleta o settimana la risposta precedente si scarta
+    let lastKey: string | null = null;
+    toObservable(this.request)
+      .pipe(
+        switchMap((req) => {
+          this.loadError.set(null);
+          const key = req ? viewKey(req) : null;
+          if (key !== lastKey) this.moveError.set(null);
+          lastKey = key;
+          if (req === null || key === null) return EMPTY;
+          return this.calendarApi.get(req.from, addDays(req.from, 6), req.athleteId).pipe(
+            map((data) => ({ key, data, error: null })),
+            catchError((err: unknown) => of({ key, data: null, error: errorKey(err) })),
+          );
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe(({ key, data, error }) => {
+        if (data) this.loaded.set({ key, data });
+        else this.loadError.set(error);
+      });
+  }
+
+  protected reload(): void {
+    this.reloads.update((n) => n + 1);
+  }
+
+  protected shiftWeek(days: number): void {
+    this.weekFrom.set(addDays(this.weekFrom(), days));
+  }
+
+  protected goToday(): void {
+    this.todayIso.set(toIsoDate(this.today()));
+    this.weekFrom.set(weekStart(this.todayIso()));
+  }
+
+  protected selectAthlete(value: string): void {
+    const id = parseAthleteId(value);
+    if (id !== null) this.navigateToAthlete(id, false);
+  }
+
+  private navigateToAthlete(id: number, replaceUrl: boolean): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { athlete: id },
+      replaceUrl,
+    });
+  }
+
+  /** Popup di modifica; "Cambia attività" propone le attività dello stesso giorno non collegate a questo. */
+  protected openWorkout(workout: PlannedWorkout): void {
+    const data = this.shown();
+    const dayActivities: ActivitySummary[] = [
+      ...(data?.unplanned_activities ?? []).filter((a) => a.local_date === workout.date),
+      ...(data?.planned_workouts ?? [])
+        .filter((w) => w.date === workout.date && w.id !== workout.id && w.activity)
+        .map((w) => w.activity!),
+    ];
+    this.dialog().openPlanned(workout, dayActivities, this.athleteId());
+  }
+
+  /** Spostamento ottimistico: la card cambia giorno subito; se il server rifiuta torna al suo posto. */
+  protected onMove({ workout, date }: { workout: PlannedWorkout; date: string }): void {
+    const snapshot = this.loaded();
+    if (snapshot === null) return;
+    const optimistic: Loaded = {
+      key: snapshot.key,
+      data: moveWorkout(snapshot.data, workout.id, date),
+    };
+    this.loaded.set(optimistic);
+    this.moveError.set(null);
+    this.plannedApi
+      .move(workout.id, date)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        // l'abbinamento automatico può collegare o scollegare attività: si ricarica la settimana
+        next: () => this.reload(),
+        error: (err: unknown) => {
+          // si ripristina solo se nel frattempo non sono arrivati dati più recenti
+          if (this.loaded() === optimistic) this.loaded.set(snapshot);
+          this.moveError.set(errorKey(err));
+        },
+      });
+  }
+}

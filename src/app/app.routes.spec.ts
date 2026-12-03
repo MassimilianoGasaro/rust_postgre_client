@@ -114,6 +114,19 @@ describe('routes', () => {
     expect(await coach('/library')).toBe('/library');
   });
 
+  it('lets both an athlete and a coach open /calendar', async () => {
+    const athlete = await setup('athlete');
+    expect(await athlete('/calendar')).toBe('/calendar');
+    TestBed.resetTestingModule();
+    const coach = await setup('coach');
+    expect(await coach('/calendar?athlete=3')).toBe('/calendar?athlete=3');
+  });
+
+  it('keeps anonymous users out of /calendar', async () => {
+    const go = await setup(null);
+    expect(await go('/calendar')).toBe('/login');
+  });
+
   it('keeps anonymous users out of /library', async () => {
     const go = await setup(null);
     expect(await go('/library')).toBe('/login');
