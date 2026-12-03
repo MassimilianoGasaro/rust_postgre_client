@@ -459,6 +459,41 @@
       "invalidNumber": "Inserisci un numero maggiore di zero.",
       "invalidInteger": "Inserisci un numero intero maggiore di zero.",
       "invalidRepeat": "Inserisci un numero intero da 2 a 99."
+    },
+    "dialog": {
+      "titleNewPlanned": "Nuovo allenamento",
+      "titleEditPlanned": "Modifica allenamento",
+      "titleNewTemplate": "Nuovo modello",
+      "titleEditTemplate": "Modifica modello",
+      "loading": "Caricamento in corso…",
+      "date": "Data",
+      "source": "Origine dell'allenamento",
+      "tabScratch": "Da zero",
+      "tabLibrary": "Dalla libreria",
+      "search": "Cerca per nome",
+      "libraryEmpty": "La libreria è vuota.",
+      "noResults": "Nessun modello corrisponde alla ricerca.",
+      "save": "Salva",
+      "delete": "Elimina",
+      "saveToLibrary": "Salva anche in libreria",
+      "savedToLibrary": "Salvato in libreria",
+      "discardTitle": "Scartare le modifiche?",
+      "discardMessage": "Le modifiche non salvate andranno perse.",
+      "discardConfirm": "Scarta",
+      "deleteTitle": "Eliminare l'allenamento?",
+      "deletePlanned": "L'allenamento pianificato verrà eliminato.",
+      "deleteTemplate": "Il modello verrà eliminato dalla libreria.",
+      "activity": {
+        "title": "Attività svolta",
+        "none": "Nessuna attività collegata.",
+        "unlink": "Scollega",
+        "change": "Cambia",
+        "link": "Collega",
+        "choose": "Attività del giorno"
+      },
+      "errors": {
+        "date": "Inserisci una data valida."
+      }
     }
   }
 }

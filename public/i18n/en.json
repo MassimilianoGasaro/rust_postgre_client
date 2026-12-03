@@ -459,6 +459,41 @@
       "invalidNumber": "Enter a number greater than zero.",
       "invalidInteger": "Enter a whole number greater than zero.",
       "invalidRepeat": "Enter a whole number from 2 to 99."
+    },
+    "dialog": {
+      "titleNewPlanned": "New workout",
+      "titleEditPlanned": "Edit workout",
+      "titleNewTemplate": "New template",
+      "titleEditTemplate": "Edit template",
+      "loading": "Loading…",
+      "date": "Date",
+      "source": "Workout source",
+      "tabScratch": "From scratch",
+      "tabLibrary": "From library",
+      "search": "Search by name",
+      "libraryEmpty": "The library is empty.",
+      "noResults": "No template matches the search.",
+      "save": "Save",
+      "delete": "Delete",
+      "saveToLibrary": "Also save to library",
+      "savedToLibrary": "Saved to library",
+      "discardTitle": "Discard changes?",
+      "discardMessage": "Unsaved changes will be lost.",
+      "discardConfirm": "Discard",
+      "deleteTitle": "Delete the workout?",
+      "deletePlanned": "The planned workout will be deleted.",
+      "deleteTemplate": "The template will be removed from the library.",
+      "activity": {
+        "title": "Completed activity",
+        "none": "No activity linked.",
+        "unlink": "Unlink",
+        "change": "Change",
+        "link": "Link",
+        "choose": "Activities of the day"
+      },
+      "errors": {
+        "date": "Enter a valid date."
+      }
     }
   }
 }
