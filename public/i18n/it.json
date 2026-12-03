@@ -6,11 +6,28 @@
     "dashboard": "Dashboard",
     "import": "Importa",
     "myCoach": "Il mio allenatore",
+    "library": "Libreria",
     "requests": "Richieste",
     "athletes": "Atleti",
     "profile": "Profilo",
     "pendingBadge": "{{count}} richieste in attesa",
     "pendingBadgeOne": "1 richiesta in attesa"
+  },
+  "library": {
+    "title": "Libreria",
+    "new": "Nuovo modello",
+    "loading": "Caricamento in corso…",
+    "empty": "Nessun modello salvato. Creane uno con “Nuovo modello”.",
+    "noResults": "Nessun modello corrisponde alla ricerca.",
+    "search": "Cerca per nome",
+    "sportFilter": "Filtra per sport",
+    "allSports": "Tutti gli sport",
+    "edit": "Modifica",
+    "duplicate": "Duplica",
+    "delete": "Elimina",
+    "copySuffix": "copia",
+    "deleteTitle": "Eliminare il modello?",
+    "deleteMessage": "Il modello sarà eliminato dalla libreria. Gli allenamenti già pianificati non cambiano."
   },
   "shell": {
     "menu": "Apri il menu",

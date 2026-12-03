@@ -150,6 +150,16 @@ describe('ShellComponent', () => {
     expect(texts).not.toContain(itJson.nav.import);
   });
 
+  it('shows the Library item to both roles, linking to /library', () => {
+    for (const role of ['athlete', 'coach'] as const) {
+      TestBed.resetTestingModule();
+      const { el } = setup(role, false);
+      expect(navTexts(el)).toContain(itJson.nav.library);
+      const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('a[data-testid="nav-link"]'));
+      expect(links.some((a) => a.getAttribute('href') === '/library')).toBe(true);
+    }
+  });
+
   describe('pending requests badge', () => {
     const PENDING = '/api/coach-links?status=pending';
 

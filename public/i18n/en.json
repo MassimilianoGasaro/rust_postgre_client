@@ -6,11 +6,28 @@
     "dashboard": "Dashboard",
     "import": "Import",
     "myCoach": "My coach",
+    "library": "Library",
     "requests": "Requests",
     "athletes": "Athletes",
     "profile": "Profile",
     "pendingBadge": "{{count}} pending requests",
     "pendingBadgeOne": "1 pending request"
+  },
+  "library": {
+    "title": "Library",
+    "new": "New template",
+    "loading": "Loading…",
+    "empty": "No saved templates. Create one with “New template”.",
+    "noResults": "No template matches your search.",
+    "search": "Search by name",
+    "sportFilter": "Filter by sport",
+    "allSports": "All sports",
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "copySuffix": "copy",
+    "deleteTitle": "Delete this template?",
+    "deleteMessage": "The template will be removed from the library. Workouts already planned are not affected."
   },
   "shell": {
     "menu": "Open menu",
