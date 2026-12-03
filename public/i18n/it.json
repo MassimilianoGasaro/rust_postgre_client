@@ -346,6 +346,8 @@
   },
   "errors": {
     "ACCOUNT_DISABLED": "Questo account è disattivato.",
+    "ACTIVITY_LINK_TAKEN": "Questa attività è già collegata a un altro allenamento pianificato.",
+    "ACTIVITY_NOT_FOUND": "Attività non trovata.",
     "ARCHIVE_TOO_LARGE": "L'archivio è troppo grande una volta decompresso.",
     "ATHLETE_ACCESS_DENIED": "Non hai accesso ai dati di questo atleta.",
     "BAD_REQUEST": "Richiesta non valida.",
@@ -370,11 +372,13 @@
     "NOT_FOUND": "Risorsa non trovata.",
     "NO_FILES": "Nessun file selezionato.",
     "PARSE_ERROR": "Impossibile leggere il file.",
+    "PLANNED_WORKOUT_NOT_FOUND": "Allenamento pianificato non trovato.",
     "ROLE_FORBIDDEN": "Il tuo ruolo non può eseguire questa operazione.",
     "UNAUTHORIZED": "Sessione non valida: accedi di nuovo.",
     "UNSUPPORTED_FORMAT": "Formato di file non supportato.",
     "UPLOAD_TOO_LARGE": "Il caricamento supera la dimensione massima.",
     "USERNAME_TAKEN": "Questo nome utente è già in uso.",
-    "VALIDATION_FAILED": "Alcuni dati non sono validi. Controlla e riprova."
+    "VALIDATION_FAILED": "Alcuni dati non sono validi. Controlla e riprova.",
+    "WORKOUT_TEMPLATE_NOT_FOUND": "Modello di allenamento non trovato."
   }
 }

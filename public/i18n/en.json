@@ -346,6 +346,8 @@
   },
   "errors": {
     "ACCOUNT_DISABLED": "This account is disabled.",
+    "ACTIVITY_LINK_TAKEN": "This activity is already linked to another planned workout.",
+    "ACTIVITY_NOT_FOUND": "Activity not found.",
     "ARCHIVE_TOO_LARGE": "The archive is too large once extracted.",
     "ATHLETE_ACCESS_DENIED": "You don't have access to this athlete's data.",
     "BAD_REQUEST": "Invalid request.",
@@ -370,11 +372,13 @@
     "NOT_FOUND": "Resource not found.",
     "NO_FILES": "No file selected.",
     "PARSE_ERROR": "The file could not be read.",
+    "PLANNED_WORKOUT_NOT_FOUND": "Planned workout not found.",
     "ROLE_FORBIDDEN": "Your role can't perform this operation.",
     "UNAUTHORIZED": "Invalid session: please sign in again.",
     "UNSUPPORTED_FORMAT": "Unsupported file format.",
     "UPLOAD_TOO_LARGE": "The upload exceeds the maximum size.",
     "USERNAME_TAKEN": "This username is already taken.",
-    "VALIDATION_FAILED": "Some data is not valid. Check and try again."
+    "VALIDATION_FAILED": "Some data is not valid. Check and try again.",
+    "WORKOUT_TEMPLATE_NOT_FOUND": "Workout template not found."
   }
 }
