@@ -25,6 +25,19 @@
   --ui-danger-border: rgba(255, 77, 77, 0.45);
   --ui-danger-bg: rgba(255, 77, 77, 0.08);
 
+  // sport e tipo di step (calendario allenamenti): tinte leggibili su fondo scuro
+  --ui-sport-running: #ff8a3d;
+  --ui-sport-cycling: #4da3ff;
+  --ui-sport-swimming: #38d0e0;
+  --ui-sport-walking: #4ade80;
+  --ui-sport-hiking: #a3c24a;
+  --ui-sport-strength: #c084fc;
+  --ui-sport-other: #8b8b95;
+  --ui-step-warmup: #facc15;
+  --ui-step-active: #ff7a1a;
+  --ui-step-recovery: #4ade80;
+  --ui-step-cooldown: #4da3ff;
+
   --ui-radius: 9px;
   --ui-radius-lg: 14px;
   --ui-control-height: 42px;

@@ -380,5 +380,85 @@
     "USERNAME_TAKEN": "This username is already taken.",
     "VALIDATION_FAILED": "Some data is not valid. Check and try again.",
     "WORKOUT_TEMPLATE_NOT_FOUND": "Workout template not found."
+  },
+  "workouts": {
+    "fields": {
+      "sport": "Sport",
+      "name": "Name",
+      "description": "Description",
+      "descriptionCount": "{{count}}/{{max}}"
+    },
+    "editor": {
+      "steps": "Content",
+      "addStep": "Step",
+      "addRepeat": "Repeat block",
+      "addStepInBlock": "Step in block",
+      "repeat": "Repeat",
+      "times": "times",
+      "removeStep": "Delete step",
+      "removeBlock": "Delete block",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "drag": "Drag to reorder",
+      "empty": "No steps: add one."
+    },
+    "step": {
+      "type": {
+        "label": "Type",
+        "warmup": "Warm-up",
+        "active": "Active",
+        "recovery": "Recovery",
+        "cooldown": "Cool-down"
+      },
+      "duration": {
+        "label": "Duration",
+        "time": "Time",
+        "distance": "Distance",
+        "lap_button": "Lap button",
+        "timeHint": "h:mm:ss",
+        "distanceUnit": "Distance unit"
+      },
+      "target": {
+        "label": "Target",
+        "none": "None",
+        "pace": "Pace",
+        "heart_rate": "Heart rate",
+        "power": "Power",
+        "cadence": "Cadence"
+      },
+      "min": "Min",
+      "max": "Max",
+      "unit": {
+        "pace_km": "min/km",
+        "pace_100m": "min/100 m",
+        "heart_rate": "bpm",
+        "power": "W",
+        "spm": "spm",
+        "rpm": "rpm"
+      }
+    },
+    "totals": {
+      "title": "Totals",
+      "duration": "Total duration",
+      "distance": "Total distance (km)",
+      "computed": "computed",
+      "manual": "manual",
+      "useComputed": "Use computed"
+    },
+    "errors": {
+      "sportRequired": "Choose a sport.",
+      "nameRequired": "The name is required.",
+      "nameTooLong": "The name can have at most 100 characters.",
+      "descriptionTooLong": "The description can have at most 300 characters.",
+      "tooManyElements": "At most 50 elements.",
+      "repeatTimes": "Repeats must be between 2 and 99.",
+      "repeatSteps": "A repeat block must have 1 to 20 steps.",
+      "stepValue": "Durations, distances and targets must be greater than zero.",
+      "manualTotal": "Manual totals must be greater than zero.",
+      "invalidClock": "Invalid format: use mm:ss or h:mm:ss.",
+      "invalidNumber": "Enter a number greater than zero.",
+      "invalidInteger": "Enter a whole number greater than zero.",
+      "invalidRepeat": "Enter a whole number from 2 to 99."
+    }
   }
 }

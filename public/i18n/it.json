@@ -380,5 +380,85 @@
     "USERNAME_TAKEN": "Questo nome utente è già in uso.",
     "VALIDATION_FAILED": "Alcuni dati non sono validi. Controlla e riprova.",
     "WORKOUT_TEMPLATE_NOT_FOUND": "Modello di allenamento non trovato."
+  },
+  "workouts": {
+    "fields": {
+      "sport": "Sport",
+      "name": "Nome",
+      "description": "Descrizione",
+      "descriptionCount": "{{count}}/{{max}}"
+    },
+    "editor": {
+      "steps": "Contenuto",
+      "addStep": "Step",
+      "addRepeat": "Blocco ripetuto",
+      "addStepInBlock": "Step nel blocco",
+      "repeat": "Ripeti",
+      "times": "volte",
+      "removeStep": "Elimina step",
+      "removeBlock": "Elimina blocco",
+      "moveUp": "Sposta su",
+      "moveDown": "Sposta giù",
+      "drag": "Trascina per riordinare",
+      "empty": "Nessuno step: aggiungine uno."
+    },
+    "step": {
+      "type": {
+        "label": "Tipo",
+        "warmup": "Riscaldamento",
+        "active": "Allenamento",
+        "recovery": "Recupero",
+        "cooldown": "Defaticamento"
+      },
+      "duration": {
+        "label": "Durata",
+        "time": "Tempo",
+        "distance": "Distanza",
+        "lap_button": "Tasto lap",
+        "timeHint": "h:mm:ss",
+        "distanceUnit": "Unità di distanza"
+      },
+      "target": {
+        "label": "Obiettivo",
+        "none": "Nessuno",
+        "pace": "Ritmo",
+        "heart_rate": "Frequenza cardiaca",
+        "power": "Potenza",
+        "cadence": "Cadenza"
+      },
+      "min": "Min",
+      "max": "Max",
+      "unit": {
+        "pace_km": "min/km",
+        "pace_100m": "min/100 m",
+        "heart_rate": "bpm",
+        "power": "W",
+        "spm": "spm",
+        "rpm": "rpm"
+      }
+    },
+    "totals": {
+      "title": "Totali",
+      "duration": "Durata totale",
+      "distance": "Distanza totale (km)",
+      "computed": "calcolato",
+      "manual": "manuale",
+      "useComputed": "Usa calcolato"
+    },
+    "errors": {
+      "sportRequired": "Scegli uno sport.",
+      "nameRequired": "Il nome è obbligatorio.",
+      "nameTooLong": "Il nome può avere al massimo 100 caratteri.",
+      "descriptionTooLong": "La descrizione può avere al massimo 300 caratteri.",
+      "tooManyElements": "Al massimo 50 elementi.",
+      "repeatTimes": "Le ripetizioni devono essere da 2 a 99.",
+      "repeatSteps": "Un blocco ripetuto deve avere da 1 a 20 step.",
+      "stepValue": "Durate, distanze e obiettivi devono essere maggiori di zero.",
+      "manualTotal": "I totali manuali devono essere maggiori di zero.",
+      "invalidClock": "Formato non valido: usa mm:ss o h:mm:ss.",
+      "invalidNumber": "Inserisci un numero maggiore di zero.",
+      "invalidInteger": "Inserisci un numero intero maggiore di zero.",
+      "invalidRepeat": "Inserisci un numero intero da 2 a 99."
+    }
   }
 }
