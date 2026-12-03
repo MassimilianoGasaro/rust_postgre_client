@@ -397,9 +397,23 @@ export class CalendarPage {
         // l'abbinamento automatico può collegare o scollegare attività: si ricarica la settimana
         next: () => this.reload(),
         error: (err: unknown) => {
-          // si ripristina solo se nel frattempo non sono arrivati dati più recenti
-          if (this.loaded() === optimistic) this.loaded.set(snapshot);
+          // si rimette al suo posto solo questo allenamento (con l'eventuale attività collegata),
+          // senza toccare altri spostamenti in corso né i dati di un'altra vista
+          const current = this.loaded();
+          if (current !== null && current.key === snapshot.key) {
+            this.loaded.set({
+              key: current.key,
+              data: {
+                ...current.data,
+                planned_workouts: current.data.planned_workouts.map((w) =>
+                  w.id === workout.id ? workout : w,
+                ),
+              },
+            });
+          }
           this.moveError.set(errorKey(err));
+          // si riallinea comunque la settimana con il server
+          this.reload();
         },
       });
   }

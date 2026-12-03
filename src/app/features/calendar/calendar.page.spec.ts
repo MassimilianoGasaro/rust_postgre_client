@@ -251,7 +251,47 @@ describe('CalendarPage', () => {
       const alert = ctx.el().querySelector('.ui-alert[data-testid="error"]');
       expect(alert).not.toBeNull();
       expect(alert!.textContent).toContain(itJson.errors.INTERNAL);
-      ctx.ctrl.expectNone((r) => r.url === '/api/calendar');
+      // si ricarica comunque la settimana per allinearsi al server; l'errore resta visibile
+      calendarReq(ctx.ctrl).flush(calendar({ planned_workouts: [w] }));
+      await ctx.settle();
+      expect(cardsOn(ctx, '2026-11-30')).toEqual(['Allenamento 1']);
+      expect(ctx.el().querySelector('.ui-alert[data-testid="error"]')).not.toBeNull();
+    });
+
+    it('two failed moves (A then B) put both cards back on their own days', async () => {
+      const ctx = await setup('athlete');
+      const a = planned(1, '2026-11-30', {
+        activity: activity({ id: 10, local_date: '2026-11-30' }),
+      });
+      const b = planned(2, '2026-12-01');
+      calendarReq(ctx.ctrl).flush(calendar({ planned_workouts: [a, b] }));
+      await ctx.settle();
+
+      week(ctx).move.emit({ workout: a, date: '2026-12-03' });
+      await ctx.settle();
+      week(ctx).move.emit({ workout: b, date: '2026-12-04' });
+      await ctx.settle();
+      expect(cardsOn(ctx, '2026-12-03')).toEqual(['Allenamento 1']);
+      expect(cardsOn(ctx, '2026-12-04')).toEqual(['Allenamento 2']);
+
+      const e = httpErr('INTERNAL', 500);
+      ctx.ctrl.expectOne('/api/planned-workouts/1').flush(e.body, e.opts);
+      await ctx.settle();
+      // la ricarica dopo il primo errore resta in sospeso: il secondo errore ne fa partire un'altra
+      const firstReload = calendarReq(ctx.ctrl);
+      ctx.ctrl.expectOne('/api/planned-workouts/2').flush(e.body, e.opts);
+      await ctx.settle();
+      expect(firstReload.cancelled).toBe(true);
+
+      expect(cardsOn(ctx, '2026-11-30')).toEqual(['Allenamento 1']);
+      expect(cardsOn(ctx, '2026-12-01')).toEqual(['Allenamento 2']);
+      expect(cardsOn(ctx, '2026-12-03')).toEqual([]);
+      expect(cardsOn(ctx, '2026-12-04')).toEqual([]);
+      // la card ripristinata conserva l'attività collegata
+      const day = ctx.el().querySelector('[data-testid="day"][data-date="2026-11-30"]')!;
+      expect(day.querySelector('[data-testid="done-line"]')).not.toBeNull();
+      expect(ctx.el().querySelector('.ui-alert[data-testid="error"]')).not.toBeNull();
+      calendarReq(ctx.ctrl).flush(calendar({ planned_workouts: [a, b] }));
     });
   });
 
