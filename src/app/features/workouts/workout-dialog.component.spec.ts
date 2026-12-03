@@ -425,6 +425,65 @@ describe('WorkoutDialogComponent', () => {
     });
   });
 
+  describe('native close and Escape keydown', () => {
+    it('Escape keydown with unsaved changes asks for confirmation, prevents the default and does not close', async () => {
+      const { api, fixture, type, dialog, isOpen, discard, click, flush } = setup();
+      api.openNewPlanned('2026-12-03', null);
+      fixture.detectChanges();
+      type('name', 'Lento');
+
+      const esc = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      dialog().dispatchEvent(esc);
+      fixture.detectChanges();
+      expect(esc.defaultPrevented).toBe(true);
+      expect(isOpen()).toBe(true);
+      expect(discard().querySelector('dialog')!.hasAttribute('open')).toBe(true);
+
+      // Esc dentro la conferma agisce solo sulla conferma: il popup resta aperto
+      discard()
+        .querySelector('dialog')!
+        .dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+        );
+      await flush();
+      expect(discard().querySelector('dialog')!.hasAttribute('open')).toBe(false);
+      expect(isOpen()).toBe(true);
+      click('cancel');
+      expect(discard().querySelector('dialog')!.hasAttribute('open')).toBe(true);
+    });
+
+    it('a native close event while open keeps the component in sync and stops in-flight requests', () => {
+      const { api, fixture, ctrl, type, click, dialog, isOpen, el, q, host } = setup();
+      api.openNewPlanned('2026-12-03', null);
+      fixture.detectChanges();
+      type('name', 'Lento');
+      click('save');
+      const req = ctrl.expectOne('/api/planned-workouts');
+
+      // il browser ha chiuso il <dialog> da solo
+      dialog().removeAttribute('open');
+      dialog().dispatchEvent(new Event('close'));
+      fixture.detectChanges();
+
+      expect(req.cancelled).toBe(true);
+      expect(q('save')).toBeNull();
+      expect(el.querySelector('header')).toBeNull();
+      expect(isOpen()).toBe(false);
+      expect(host.changes).toBe(0);
+    });
+
+    it('a stale close event after a reopen does not close the popup', () => {
+      const { api, fixture, dialog, isOpen, q } = setup();
+      api.openNewTemplate();
+      fixture.detectChanges();
+      // il <dialog> è ancora aperto (riaperto prima che l'evento asincrono arrivasse)
+      dialog().dispatchEvent(new Event('close'));
+      fixture.detectChanges();
+      expect(isOpen()).toBe(true);
+      expect(q('save')).not.toBeNull();
+    });
+  });
+
   describe('template mode', () => {
     it('new template: no date, tabs, activity section nor save-to-library; Save posts a template', () => {
       const { api, fixture, ctrl, q, type, click, isOpen, host } = setup();

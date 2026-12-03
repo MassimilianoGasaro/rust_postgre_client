@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { Subscription } from 'rxjs';
+import { Subject, Subscription, takeUntil } from 'rxjs';
 import { errorKey } from '../../core/api/errors';
 import { PlannedWorkoutApi } from '../../core/api/planned-workout-api';
 import {
@@ -226,6 +226,8 @@ type Tab = 'scratch' | 'library';
       data-testid="workout-dialog"
       aria-labelledby="workout-dialog-title"
       (cancel)="$event.preventDefault(); requestClose()"
+      (keydown.escape)="$event.preventDefault(); requestClose()"
+      (close)="onNativeClose()"
       (click)="onBackdrop($event)"
     >
       @if (isOpen()) {
@@ -584,6 +586,10 @@ export class WorkoutDialogComponent {
   private originalDate = '';
   private snapshot = '';
   private loadSub: Subscription | null = null;
+  /** Annulla le richieste in corso quando il popup si chiude o si riapre. */
+  private readonly stop = new Subject<void>();
+  /** La conferma di scarto è già aperta: un secondo Esc/clic non ne apre un'altra. */
+  private closing = false;
   private opener: HTMLElement | null = null;
 
   // --- apertura ---
@@ -622,7 +628,7 @@ export class WorkoutDialogComponent {
     this.show();
     this.loadSub = this.templateApi
       .get(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntilDestroyed(this.destroyRef), takeUntil(this.stop))
       .subscribe({
         next: (t) => {
           this.draft.set(draftFrom(t));
@@ -641,6 +647,8 @@ export class WorkoutDialogComponent {
   private begin(mode: Mode, id: number | null): void {
     this.loadSub?.unsubscribe();
     this.loadSub = null;
+    this.stop.next();
+    this.closing = false;
     this.mode.set(mode);
     this.targetId.set(id);
     this.draft.set(emptyDraft());
@@ -676,6 +684,7 @@ export class WorkoutDialogComponent {
   private closeNow(): void {
     this.loadSub?.unsubscribe();
     this.loadSub = null;
+    this.stop.next();
     const el = this.dialog().nativeElement;
     if (typeof el.close === 'function') el.close();
     else el.removeAttribute('open');
@@ -711,9 +720,33 @@ export class WorkoutDialogComponent {
 
   /** Annulla, ✕, Esc e clic sullo sfondo: chiede conferma se ci sono modifiche non salvate. */
   protected async requestClose(): Promise<void> {
-    if (this.busy()) return;
-    if (this.dirty() && !(await this.discardModal().ask())) return;
+    if (this.busy() || this.closing) return;
+    if (this.dirty()) {
+      this.closing = true;
+      const discard = await this.discardModal().ask();
+      this.closing = false;
+      if (!discard) return;
+    }
+    // chiuso nel frattempo in modo nativo o riaperto: niente da fare
+    if (!this.isOpen()) return;
     this.closeNow();
+  }
+
+  /**
+   * Chiusura nativa del <dialog> non passata da `closeNow` (Esc che il browser non lascia annullare):
+   * riallinea lo stato, ferma le richieste in corso e restituisce il focus.
+   */
+  protected onNativeClose(): void {
+    // l'evento è asincrono: se il popup è stato riaperto nel frattempo non va chiuso
+    if (this.dialog().nativeElement.open || !this.isOpen()) return;
+    this.loadSub?.unsubscribe();
+    this.loadSub = null;
+    this.stop.next();
+    this.busy.set(false);
+    this.isOpen.set(false);
+    this.savedToLibrary.set(false);
+    this.opener?.focus();
+    this.opener = null;
   }
 
   /** Il popup riempie tutta la finestra: un clic sul <dialog> stesso è sullo sfondo. */
@@ -732,7 +765,7 @@ export class WorkoutDialogComponent {
     this.libraryError.set(null);
     this.templateApi
       .list()
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntilDestroyed(this.destroyRef), takeUntil(this.stop))
       .subscribe({
         next: (list) => this.templates.set(list),
         error: (err) => this.libraryError.set(errorKey(err)),
@@ -744,7 +777,7 @@ export class WorkoutDialogComponent {
     this.error.set(null);
     this.templateApi
       .get(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntilDestroyed(this.destroyRef), takeUntil(this.stop))
       .subscribe({
         next: (t) => {
           this.busy.set(false);
@@ -785,7 +818,7 @@ export class WorkoutDialogComponent {
     if (this.mode() === 'template') {
       const request =
         id === null ? this.templateApi.create(input) : this.templateApi.update(id, input);
-      request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      request.pipe(takeUntilDestroyed(this.destroyRef), takeUntil(this.stop)).subscribe({
         next: () => this.finish(),
         error: (err) => this.fail(err),
       });
@@ -797,14 +830,14 @@ export class WorkoutDialogComponent {
       if (this.athleteId !== null) body.athlete_id = this.athleteId;
       this.plannedApi
         .create(body)
-        .pipe(takeUntilDestroyed(this.destroyRef))
+        .pipe(takeUntilDestroyed(this.destroyRef), takeUntil(this.stop))
         .subscribe({ next: () => this.finish(), error: (err) => this.fail(err) });
       return;
     }
 
     this.plannedApi
       .update(id, input)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntilDestroyed(this.destroyRef), takeUntil(this.stop))
       .subscribe({
         next: () => {
           const date = this.date();
@@ -814,7 +847,7 @@ export class WorkoutDialogComponent {
           }
           this.plannedApi
             .move(id, date)
-            .pipe(takeUntilDestroyed(this.destroyRef))
+            .pipe(takeUntilDestroyed(this.destroyRef), takeUntil(this.stop))
             .subscribe({
               next: () => this.finish(),
               error: (err) => {
@@ -850,7 +883,7 @@ export class WorkoutDialogComponent {
     this.busy.set(true);
     this.templateApi
       .create(draftToInput(this.draft()))
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntilDestroyed(this.destroyRef), takeUntil(this.stop))
       .subscribe({
         next: () => {
           this.busy.set(false);
@@ -867,7 +900,7 @@ export class WorkoutDialogComponent {
     this.busy.set(true);
     const request =
       this.mode() === 'planned' ? this.plannedApi.delete(id) : this.templateApi.delete(id);
-    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    request.pipe(takeUntilDestroyed(this.destroyRef), takeUntil(this.stop)).subscribe({
       next: () => this.finish(),
       error: (err) => this.fail(err),
     });
@@ -883,7 +916,7 @@ export class WorkoutDialogComponent {
     this.busy.set(true);
     this.plannedApi
       .linkActivity(id, activityId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntilDestroyed(this.destroyRef), takeUntil(this.stop))
       .subscribe({
         next: (workout) => {
           this.busy.set(false);
@@ -912,7 +945,7 @@ export class WorkoutDialogComponent {
     this.busy.set(true);
     this.plannedApi
       .unlinkActivity(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntilDestroyed(this.destroyRef), takeUntil(this.stop))
       .subscribe({
         next: () => {
           this.busy.set(false);

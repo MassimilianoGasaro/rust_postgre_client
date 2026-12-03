@@ -73,4 +73,22 @@ describe('ConfirmModalComponent', () => {
     await answer;
     expect(document.activeElement).toBe(opener);
   });
+
+  it('resolves false when the dialog is closed natively (no hanging promise)', async () => {
+    const { dialog, modal } = setup();
+    const answer = modal.ask();
+    dialog.removeAttribute('open');
+    dialog.dispatchEvent(new Event('close'));
+    await expect(answer).resolves.toBe(false);
+  });
+
+  it('Escape keydown resolves false and is default-prevented', async () => {
+    const { dialog, modal } = setup();
+    const answer = modal.ask();
+    const esc = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    dialog.dispatchEvent(esc);
+    expect(esc.defaultPrevented).toBe(true);
+    await expect(answer).resolves.toBe(false);
+    expect(dialog.open).toBe(false);
+  });
 });
