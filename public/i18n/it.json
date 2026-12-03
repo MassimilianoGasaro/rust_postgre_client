@@ -29,7 +29,9 @@
     "weekDone": "Svolto",
     "noAthletes": "Non hai ancora atleti collegati.",
     "goToAthletes": "Vai agli atleti",
-    "invalidAthlete": "L’atleta indicato non è valido. Scegline uno dall’elenco."
+    "invalidAthlete": "L’atleta indicato non è valido. Scegline uno dall’elenco.",
+    "rest": "Riposo",
+    "previousDays": "Giorni precedenti"
   },
   "library": {
     "title": "Libreria",

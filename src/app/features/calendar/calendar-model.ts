@@ -91,3 +91,19 @@ export function moveWorkout(data: CalendarData, id: number, date: string): Calen
     ),
   };
 }
+
+/**
+ * Attività proponibili con "Cambia attività" per un allenamento pianificato: quelle del suo giorno
+ * non pianificate, più quelle collegate ad altri pianificati dello stesso giorno.
+ */
+export function dayActivities(
+  data: CalendarData | null,
+  workout: PlannedWorkout,
+): ActivitySummary[] {
+  return [
+    ...(data?.unplanned_activities ?? []).filter((a) => a.local_date === workout.date),
+    ...(data?.planned_workouts ?? [])
+      .filter((w) => w.date === workout.date && w.id !== workout.id && w.activity)
+      .map((w) => w.activity!),
+  ];
+}

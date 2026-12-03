@@ -9,6 +9,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -18,7 +19,7 @@ import { CoachLinkApi } from '../../core/api/coach-link-api';
 import { errorKey } from '../../core/api/errors';
 import { LinkedAthlete } from '../../core/api/models';
 import { PlannedWorkoutApi } from '../../core/api/planned-workout-api';
-import { ActivitySummary, CalendarData, PlannedWorkout } from '../../core/api/workout-models';
+import { CalendarData, PlannedWorkout } from '../../core/api/workout-models';
 import { AuthService } from '../../core/auth/auth.service';
 import { dateLocale } from '../../core/format/date-locale';
 import { DistanceKmPipe, DurationPipe } from '../../core/format/format.pipes';
@@ -26,7 +27,15 @@ import { inBounds, parseIsoDate, toIsoDate } from '../../core/time/dates';
 import { TODAY } from '../../core/time/today';
 import { IconComponent } from '../../shared/icon.component';
 import { WorkoutDialogComponent } from '../workouts/workout-dialog.component';
-import { addDays, buildDays, moveWorkout, weekStart, weekTotals } from './calendar-model';
+import {
+  addDays,
+  buildDays,
+  dayActivities,
+  moveWorkout,
+  weekStart,
+  weekTotals,
+} from './calendar-model';
+import { CalendarAgendaComponent } from './calendar-agenda.component';
 import { CalendarWeekComponent } from './calendar-week.component';
 
 /** Una richiesta del calendario: atleta (null = utente corrente), lunedì e contatore di ricarica. */
@@ -70,6 +79,7 @@ const inRange = (iso: string) => {
     DistanceKmPipe,
     IconComponent,
     CalendarWeekComponent,
+    CalendarAgendaComponent,
     WorkoutDialogComponent,
   ],
   host: { class: 'ui-page' },
@@ -184,7 +194,16 @@ const inRange = (iso: string) => {
           {{ key | transloco }}
         </p>
       }
-      @if (shown()) {
+      @if (compact()) {
+        @if (viewReady()) {
+          <app-calendar-agenda
+            [athleteId]="athleteId()"
+            [today]="todayIso()"
+            (open)="dialog().openPlanned($event.workout, $event.dayActivities, athleteId())"
+            (add)="dialog().openNewPlanned($event, athleteId())"
+          />
+        }
+      } @else if (shown()) {
         <p class="totals" data-testid="week-totals">
           {{ 'calendar.weekPlanned' | transloco }}
           <strong>{{ totals().plannedDuration_s | duration }}</strong> ·
@@ -210,7 +229,7 @@ const inRange = (iso: string) => {
       }
     }
 
-    <app-workout-dialog (changed)="reload()" />
+    <app-workout-dialog (changed)="onChanged()" />
   `,
 })
 export class CalendarPage {
@@ -224,6 +243,15 @@ export class CalendarPage {
   private readonly auth = inject(AuthService);
 
   protected readonly dialog = viewChild.required(WorkoutDialogComponent);
+  private readonly agenda = viewChild(CalendarAgendaComponent);
+
+  /** Sotto gli 800px: elenco da oggi in avanti al posto della settimana. */
+  protected readonly compact = toSignal(
+    inject(BreakpointObserver)
+      .observe('(max-width: 800px)')
+      .pipe(map((state) => state.matches)),
+    { initialValue: false },
+  );
 
   protected readonly isCoach = computed(() => this.auth.role() === 'coach');
 
@@ -273,14 +301,15 @@ export class CalendarPage {
 
   private readonly reloads = signal(0);
 
-  /** Richiesta da fare; null finché il coach non ha un atleta valido scelto fra i suoi. */
+  /** Vero se si può caricare un calendario: sempre per l'atleta, per il coach con un atleta valido scelto fra i suoi. */
+  protected readonly viewReady = computed(
+    () => !this.isCoach() || (this.athleteId() !== null && !!this.athletes()?.length),
+  );
+
+  /** Settimana da caricare; null se non c'è vista pronta o se la vista telefono carica da sé i dati. */
   protected readonly request = computed<CalendarRequest | null>(() => {
-    const from = this.weekFrom();
-    const reload = this.reloads();
-    if (!this.isCoach()) return { athleteId: null, from, reload };
-    const id = this.athleteId();
-    if (id === null || !this.athletes()?.length) return null;
-    return { athleteId: id, from, reload };
+    if (this.compact() || !this.viewReady()) return null;
+    return { athleteId: this.athleteId(), from: this.weekFrom(), reload: this.reloads() };
   });
 
   private readonly loaded = signal<Loaded | null>(null);
@@ -342,6 +371,12 @@ export class CalendarPage {
       });
   }
 
+  /** Il popup ha cambiato dati sul server: si ricarica la vista in uso. */
+  protected onChanged(): void {
+    if (this.compact()) this.agenda()?.reload();
+    else this.reload();
+  }
+
   protected reload(): void {
     this.reloads.update((n) => n + 1);
   }
@@ -370,14 +405,7 @@ export class CalendarPage {
 
   /** Popup di modifica; "Cambia attività" propone le attività dello stesso giorno non collegate a questo. */
   protected openWorkout(workout: PlannedWorkout): void {
-    const data = this.shown();
-    const dayActivities: ActivitySummary[] = [
-      ...(data?.unplanned_activities ?? []).filter((a) => a.local_date === workout.date),
-      ...(data?.planned_workouts ?? [])
-        .filter((w) => w.date === workout.date && w.id !== workout.id && w.activity)
-        .map((w) => w.activity!),
-    ];
-    this.dialog().openPlanned(workout, dayActivities, this.athleteId());
+    this.dialog().openPlanned(workout, dayActivities(this.shown(), workout), this.athleteId());
   }
 
   /** Spostamento ottimistico: la card cambia giorno subito; se il server rifiuta torna al suo posto. */

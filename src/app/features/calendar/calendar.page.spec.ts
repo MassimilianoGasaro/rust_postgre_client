@@ -1,12 +1,15 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
+import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { CalendarPage } from './calendar.page';
+import { CalendarAgendaComponent } from './calendar-agenda.component';
 import { CalendarWeekComponent } from './calendar-week.component';
 import { AuthService } from '../../core/auth/auth.service';
 import { LinkedAthlete, Role } from '../../core/api/models';
@@ -68,7 +71,10 @@ const httpErr = (code: string, status: number) => ({
   opts: { status, statusText: 'Err' },
 });
 
-async function setup(role: Role, url = '/calendar') {
+async function setup(role: Role, url = '/calendar', compact = false) {
+  const observe = vi.fn((query: string) =>
+    of({ matches: compact, breakpoints: { [query]: compact } }),
+  );
   TestBed.configureTestingModule({
     imports: [translocoTesting()],
     providers: [
@@ -77,6 +83,7 @@ async function setup(role: Role, url = '/calendar') {
       provideRouter([{ path: 'calendar', component: CalendarPage }]),
       { provide: TODAY, useValue: () => new Date(2026, 11, 3, 23, 30) },
       { provide: AuthService, useValue: { role: signal(role) } },
+      { provide: BreakpointObserver, useValue: { observe, isMatched: () => compact } },
     ],
   });
   const ctrl = TestBed.inject(HttpTestingController);
@@ -89,7 +96,7 @@ async function setup(role: Role, url = '/calendar') {
   await harness.navigateByUrl(url);
   await settle();
   const el = () => harness.routeNativeElement as HTMLElement;
-  return { harness, ctrl, settle, el };
+  return { harness, ctrl, settle, el, observe };
 }
 
 type Ctx = Awaited<ReturnType<typeof setup>>;
@@ -110,6 +117,114 @@ const week = (ctx: Ctx) =>
     .componentInstance as CalendarWeekComponent;
 
 describe('CalendarPage', () => {
+  describe('phone view', () => {
+    const agenda = (ctx: Ctx) =>
+      ctx.harness.fixture.debugElement.query(By.directive(CalendarAgendaComponent))
+        .componentInstance as CalendarAgendaComponent;
+    const agendaReq = (ctx: Ctx, from: string, to: string) =>
+      ctx.ctrl.expectOne(
+        (r) =>
+          r.url === '/api/calendar' && r.params.get('from') === from && r.params.get('to') === to,
+      );
+
+    it('observes (max-width: 800px)', async () => {
+      const ctx = await setup('athlete', '/calendar', true);
+      expect(ctx.observe).toHaveBeenCalledWith('(max-width: 800px)');
+      agendaReq(ctx, '2026-12-03', '2026-12-16').flush(
+        calendar({ from: '2026-12-03', to: '2026-12-16' }),
+      );
+    });
+
+    it('shows the agenda instead of the week bar and the week, with a single request', async () => {
+      const ctx = await setup('athlete', '/calendar', true);
+      const r = agendaReq(ctx, '2026-12-03', '2026-12-16');
+      r.flush(calendar({ from: '2026-12-03', to: '2026-12-16' }));
+      await ctx.settle();
+      ctx.ctrl.expectNone((q) => q.url === '/api/calendar');
+      expect(ctx.el().querySelector('app-calendar-agenda')).not.toBeNull();
+      expect(ctx.el().querySelector('app-calendar-week')).toBeNull();
+      expect(ctx.el().querySelector('[data-testid="week-range"]')).toBeNull();
+      expect(ctx.el().querySelector('[data-testid="week-totals"]')).toBeNull();
+      expect(ctx.el().querySelectorAll('[data-testid="day"]').length).toBe(14);
+    });
+
+    it('wide screens keep the week view and no agenda', async () => {
+      const ctx = await setup('athlete');
+      calendarReq(ctx.ctrl).flush(calendar());
+      await ctx.settle();
+      expect(ctx.el().querySelector('app-calendar-agenda')).toBeNull();
+      expect(ctx.el().querySelector('app-calendar-week')).not.toBeNull();
+    });
+
+    it('keeps the athlete selector for the coach and loads that athlete in the agenda', async () => {
+      const ctx = await setup('coach', '/calendar?athlete=7', true);
+      ctx.ctrl.expectOne('/api/athletes').flush([athlete(7, 'mario'), athlete(8, 'luca')]);
+      await ctx.settle();
+      const r = agendaReq(ctx, '2026-12-03', '2026-12-16');
+      expect(r.request.params.get('athlete_id')).toBe('7');
+      r.flush(calendar({ from: '2026-12-03', to: '2026-12-16' }));
+      await ctx.settle();
+      expect(ctx.el().querySelector('[data-testid="athlete-select"]')).not.toBeNull();
+      expect(ctx.el().querySelector('app-calendar-agenda')).not.toBeNull();
+    });
+
+    it('coach without athletes sees the empty state and no agenda', async () => {
+      const ctx = await setup('coach', '/calendar', true);
+      ctx.ctrl.expectOne('/api/athletes').flush([]);
+      await ctx.settle();
+      expect(ctx.el().textContent).toContain(itJson.calendar.noAthletes);
+      expect(ctx.el().querySelector('app-calendar-agenda')).toBeNull();
+      ctx.ctrl.expectNone((q) => q.url === '/api/calendar');
+    });
+
+    it('opening a workout from the agenda opens the dialog with the day activities', async () => {
+      const ctx = await setup('athlete', '/calendar', true);
+      agendaReq(ctx, '2026-12-03', '2026-12-16').flush(
+        calendar({ from: '2026-12-03', to: '2026-12-16' }),
+      );
+      await ctx.settle();
+      const dialog = ctx.harness.fixture.debugElement.query(By.directive(WorkoutDialogComponent))
+        .componentInstance as WorkoutDialogComponent;
+      const open = vi.spyOn(dialog, 'openPlanned').mockImplementation(() => undefined);
+      const newPlanned = vi.spyOn(dialog, 'openNewPlanned').mockImplementation(() => undefined);
+      const workout = planned(1, '2026-12-04');
+      const acts = [activity({ id: 11, local_date: '2026-12-04' })];
+      agenda(ctx).open.emit({ workout, dayActivities: acts });
+      expect(open).toHaveBeenCalledWith(workout, acts, null);
+      agenda(ctx).add.emit('2026-12-05');
+      expect(newPlanned).toHaveBeenCalledWith('2026-12-05', null);
+    });
+
+    it('when the dialog changes something the agenda reloads its whole range', async () => {
+      const ctx = await setup('athlete', '/calendar', true);
+      agendaReq(ctx, '2026-12-03', '2026-12-16').flush(
+        calendar({ from: '2026-12-03', to: '2026-12-16' }),
+      );
+      await ctx.settle();
+      agenda(ctx).loadMore();
+      agendaReq(ctx, '2026-12-17', '2026-12-30').flush(
+        calendar({ from: '2026-12-17', to: '2026-12-30' }),
+      );
+      await ctx.settle();
+
+      const dialog = ctx.harness.fixture.debugElement.query(By.directive(WorkoutDialogComponent))
+        .componentInstance as WorkoutDialogComponent;
+      dialog.changed.emit();
+      await ctx.settle();
+      agendaReq(ctx, '2026-12-03', '2026-12-30').flush(
+        calendar({
+          from: '2026-12-03',
+          to: '2026-12-30',
+          planned_workouts: [planned(1, '2026-12-04')],
+        }),
+      );
+      await ctx.settle();
+      ctx.ctrl.expectNone((q) => q.url === '/api/calendar');
+      expect(ctx.el().querySelectorAll('[data-testid="day"]').length).toBe(28);
+      expect(ctx.el().querySelectorAll('[data-testid="workout-card"]').length).toBe(1);
+    });
+  });
+
   describe('athlete', () => {
     it('loads the current week without athlete_id and shows no athlete selector', async () => {
       const ctx = await setup('athlete');

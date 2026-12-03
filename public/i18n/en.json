@@ -29,7 +29,9 @@
     "weekDone": "Done",
     "noAthletes": "You have no linked athletes yet.",
     "goToAthletes": "Go to athletes",
-    "invalidAthlete": "The athlete in the link is not valid. Choose one from the list."
+    "invalidAthlete": "The athlete in the link is not valid. Choose one from the list.",
+    "rest": "Rest",
+    "previousDays": "Previous days"
   },
   "library": {
     "title": "Library",

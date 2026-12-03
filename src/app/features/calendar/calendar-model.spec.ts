@@ -4,6 +4,7 @@ import {
   addDays,
   buildDays,
   cardState,
+  dayActivities,
   daysInRange,
   moveWorkout,
   weekStart,
@@ -166,5 +167,34 @@ describe('moveWorkout', () => {
     expect(moved.planned_workouts[1]).toEqual(original.planned_workouts[1]);
     expect(original.planned_workouts[0].date).toBe('2026-12-01');
     expect(original.planned_workouts[0].activity).not.toBeNull();
+  });
+});
+
+describe('dayActivities', () => {
+  it('returns the unplanned activities of the day plus those linked to other workouts of the day', () => {
+    const opened = planned(1, '2026-12-01', {
+      activity: activity({ id: 10, local_date: '2026-12-01' }),
+    });
+    const calendar = data(
+      [
+        opened,
+        planned(2, '2026-12-01', { activity: activity({ id: 12, local_date: '2026-12-01' }) }),
+        planned(3, '2026-12-02', { activity: activity({ id: 14, local_date: '2026-12-02' }) }),
+        planned(4, '2026-12-01'),
+      ],
+      [
+        activity({ id: 11, local_date: '2026-12-01' }),
+        activity({ id: 13, local_date: '2026-12-02' }),
+      ],
+    );
+    expect(
+      dayActivities(calendar, opened)
+        .map((a) => a.id)
+        .sort(),
+    ).toEqual([11, 12]);
+  });
+
+  it('is empty without data', () => {
+    expect(dayActivities(null, planned(1, '2026-12-01'))).toEqual([]);
   });
 });
