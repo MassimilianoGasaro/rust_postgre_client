@@ -154,28 +154,29 @@ function mergeCalendars(parts: CalendarData[]): CalendarData {
     @if (error(); as key) {
       <p class="ui-alert ui-alert--error" role="alert" data-testid="error">{{ key | transloco }}</p>
     }
-    @if (loaded(); as data) {
-      <div class="toolbar">
+    <!-- sempre visibile: dopo un errore al primo caricamento "Oggi" è l'unico modo di riprovare -->
+    <div class="toolbar">
+      <button
+        type="button"
+        class="ui-btn ui-btn--secondary"
+        data-testid="agenda-today"
+        (click)="start()"
+      >
+        {{ 'calendar.today' | transloco }}
+      </button>
+      @if (canLoadPrevious()) {
         <button
           type="button"
           class="ui-btn ui-btn--secondary"
-          data-testid="agenda-today"
-          (click)="start()"
+          data-testid="previous"
+          [disabled]="loading()"
+          (click)="loadPrevious()"
         >
-          {{ 'calendar.today' | transloco }}
+          {{ 'calendar.previousDays' | transloco }}
         </button>
-        @if (canLoadPrevious()) {
-          <button
-            type="button"
-            class="ui-btn ui-btn--secondary"
-            data-testid="previous"
-            [disabled]="loading()"
-            (click)="loadPrevious()"
-          >
-            {{ 'calendar.previousDays' | transloco }}
-          </button>
-        }
-      </div>
+      }
+    </div>
+    @if (loaded(); as data) {
       <ol class="days">
         @for (day of days(); track day.date) {
           <li

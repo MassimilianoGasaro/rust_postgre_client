@@ -316,6 +316,23 @@ describe('CalendarAgendaComponent', () => {
     expect(alert.textContent).toContain(itJson.errors.INTERNAL);
   });
 
+  it('after a failed first load "Oggi" is still there and retries the initial range', async () => {
+    const ctx = await setup();
+    req(ctx.ctrl, '2026-12-03', '2026-12-16').flush(
+      { error: 'x', code: 'INTERNAL', status: 500 },
+      { status: 500, statusText: 'Err' },
+    );
+    await ctx.settle();
+    expect(ctx.el().querySelector('.ui-alert[data-testid="error"]')).not.toBeNull();
+    expect(dayDates(ctx).length).toBe(0);
+
+    ctx.el().querySelector<HTMLButtonElement>('[data-testid="agenda-today"]')!.click();
+    req(ctx.ctrl, '2026-12-03', '2026-12-16').flush(calendar('2026-12-03', '2026-12-16'));
+    await ctx.settle();
+    expect(dayDates(ctx).length).toBe(14);
+    expect(ctx.el().querySelector('[data-testid="error"]')).toBeNull();
+  });
+
   it('emits open with the workout and the activities of its day, and add with the date', async () => {
     const ctx = await setup();
     const opened = planned(1, '2026-12-04', {
