@@ -331,6 +331,8 @@ export class StepRowComponent {
   /** Chiave di errore per campo (`duration`, `min`, `max`); il valore resta quello precedente. */
   protected readonly errors = signal<Record<string, string>>({});
   protected readonly errorKeys = computed(() => [...new Set(Object.values(this.errors()))]);
+  /** Un campo mostra un errore: il testo non valido non è nella bozza. */
+  readonly hasError = computed(() => Object.keys(this.errors()).length > 0);
 
   /** Unità di inserimento della distanza: scelta all'apertura dal valore, poi fissa. */
   protected readonly distanceUnit = linkedSignal<Step, DistanceUnit>({

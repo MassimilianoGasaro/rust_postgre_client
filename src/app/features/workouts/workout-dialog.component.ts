@@ -27,7 +27,7 @@ import { dateLocale } from '../../core/format/date-locale';
 import { inBounds, parseIsoDate } from '../../core/time/dates';
 import { ConfirmModalComponent } from '../../shared/confirm-modal.component';
 import { IconComponent } from '../../shared/icon.component';
-import { formatActivityStart } from '../dashboard/activity-format';
+import { formatActivityStartInZone } from '../dashboard/activity-format';
 import { WorkoutEditorComponent } from './workout-editor.component';
 import {
   WorkoutDraft,
@@ -520,6 +520,10 @@ export class WorkoutDialogComponent {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly discardModal = viewChild.required<ConfirmModalComponent>('discardModal');
   private readonly deleteModal = viewChild.required<ConfirmModalComponent>('deleteModal');
+  /** Assente sulla scheda "Dalla libreria": lì non ci sono campi con testo non valido. */
+  private readonly editor = viewChild(WorkoutEditorComponent);
+  /** Un campo dell'editor mostra un errore: il suo testo non è nella bozza, non si salva. */
+  private readonly inputInvalid = computed(() => this.editor()?.hasInputError() ?? false);
 
   protected readonly isOpen = signal(false);
   protected readonly mode = signal<Mode>('planned');
@@ -583,6 +587,8 @@ export class WorkoutDialogComponent {
   });
 
   private athleteId: number | null = null;
+  /** Fuso dell'atleta del calendario, per l'ora delle attività; null = fuso del browser. */
+  private timeZone: string | null = null;
   private originalDate = '';
   private snapshot = '';
   private loadSub: Subscription | null = null;
@@ -606,9 +612,11 @@ export class WorkoutDialogComponent {
     workout: PlannedWorkout,
     dayActivities: ActivitySummary[],
     athleteId: number | null,
+    timeZone: string | null = null,
   ): void {
     this.begin('planned', workout.id);
     this.athleteId = athleteId;
+    this.timeZone = timeZone;
     this.draft.set(draftFrom(workout));
     this.date.set(workout.date);
     this.originalDate = workout.date;
@@ -668,6 +676,7 @@ export class WorkoutDialogComponent {
     this.choices.set([]);
     this.pickedActivity.set(null);
     this.athleteId = null;
+    this.timeZone = null;
     this.originalDate = '';
   }
 
@@ -704,8 +713,9 @@ export class WorkoutDialogComponent {
     this.snapshot = this.stamp();
   }
 
+  /** Anche un campo con testo non valido (fuori dalla bozza) è una modifica da non perdere in silenzio. */
   private dirty(): boolean {
-    return this.stamp() !== this.snapshot;
+    return this.stamp() !== this.snapshot || this.inputInvalid();
   }
 
   protected onDraft(draft: WorkoutDraft): void {
@@ -795,11 +805,23 @@ export class WorkoutDialogComponent {
   // --- salvataggio ---
 
   private validate(): boolean {
-    const draftOk = validateDraft(this.draft()).length === 0;
+    const draftOk = this.validateContent();
     const dateOk = !this.isEdit() || this.mode() !== 'planned' || this.dateIsValid();
-    this.showErrors.set(!draftOk || this.showErrors());
     this.dateError.set(!dateOk);
     return draftOk && dateOk;
+  }
+
+  /**
+   * Bozza valida e nessun campo con un errore; altrimenti mostra gli errori, passando all'editor
+   * se si è sulla scheda "Dalla libreria".
+   */
+  private validateContent(): boolean {
+    const ok = validateDraft(this.draft()).length === 0 && !this.inputInvalid();
+    if (!ok) {
+      this.showErrors.set(true);
+      this.tab.set('scratch');
+    }
+    return ok;
   }
 
   private dateIsValid(): boolean {
@@ -876,10 +898,7 @@ export class WorkoutDialogComponent {
   protected saveToLibrary(): void {
     if (this.busy()) return;
     this.error.set(null);
-    if (validateDraft(this.draft()).length > 0) {
-      this.showErrors.set(true);
-      return;
-    }
+    if (!this.validateContent()) return;
     this.busy.set(true);
     this.templateApi
       .create(draftToInput(this.draft()))
@@ -976,6 +995,6 @@ export class WorkoutDialogComponent {
   }
 
   protected when(a: ActivitySummary): string {
-    return formatActivityStart(a.start_time, null, this.transloco.getActiveLang());
+    return formatActivityStartInZone(a.start_time, this.timeZone, this.transloco.getActiveLang());
   }
 }

@@ -1,5 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
+import { By } from '@angular/platform-browser';
 import { RepeatBlock, Step, WorkoutElement } from '../../core/api/workout-models';
 import { translocoTesting } from '../../testing';
 import itJson from '../../../../public/i18n/it.json';
@@ -56,7 +58,21 @@ function setup(draft: Partial<WorkoutDraft> = {}) {
     target.click();
     fixture.detectChanges();
   };
-  return { fixture, el, host, q, all, type, pick, click };
+  const editor = () =>
+    fixture.debugElement.query(By.directive(WorkoutEditorComponent))
+      .componentInstance as WorkoutEditorComponent;
+  /** Rilascio CDK simulato (i metodi di drop sono protetti: si chiamano come fa il template). */
+  const drop = (previousIndex: number, currentIndex: number, block?: number) => {
+    const e = { previousIndex, currentIndex } as CdkDragDrop<unknown>;
+    const api = editor() as unknown as {
+      dropTop(e: CdkDragDrop<unknown>): void;
+      dropInBlock(i: number, e: CdkDragDrop<unknown>): void;
+    };
+    if (block === undefined) api.dropTop(e);
+    else api.dropInBlock(block, e);
+    fixture.detectChanges();
+  };
+  return { fixture, el, host, q, all, type, pick, click, editor, drop };
 }
 
 const asStep = (e: WorkoutElement) => e as Step;
@@ -292,6 +308,46 @@ describe('WorkoutEditorComponent', () => {
       expect(all('row-error').length).toBe(0);
     });
 
+    it('a drop at the top level reorders and clears the row and repeat errors', () => {
+      const block: RepeatBlock = { kind: 'repeat', times: 3, steps: [timeStep(60)] };
+      const { q, all, host, type, drop } = setup({
+        steps: [timeStep(600), timeStep(300), block],
+      });
+      type(all('duration-time')[0], 'xx');
+      type(q('repeat-times'), '1');
+      expect(all('row-error').length).toBe(1);
+      expect(all('block-error').length).toBe(1);
+
+      drop(0, 1);
+      expect(host.draft().steps.map((s) => (s.kind === 'step' ? s.duration : s.kind))).toEqual([
+        { type: 'time', value: 300 },
+        { type: 'time', value: 600 },
+        'repeat',
+      ]);
+      expect(all('row-error').length).toBe(0);
+      expect(all('block-error').length).toBe(0);
+      // il testo non valido non resta nella riga spostata
+      expect(all('duration-time').map((i) => (i as HTMLInputElement).value)).toEqual([
+        '5:00',
+        '10:00',
+        '1:00',
+      ]);
+    });
+
+    it('a drop inside a block reorders its steps and clears the row errors', () => {
+      const block: RepeatBlock = { kind: 'repeat', times: 2, steps: [timeStep(60), timeStep(120)] };
+      const { q, all, host, type, drop } = setup({ steps: [block] });
+      type(q('block-steps').querySelector('[data-testid="duration-time"]') as HTMLElement, '5:7');
+      expect(all('row-error').length).toBe(1);
+
+      drop(0, 1, 0);
+      expect((host.draft().steps[0] as RepeatBlock).steps.map((s) => s.duration)).toEqual([
+        { type: 'time', value: 120 },
+        { type: 'time', value: 60 },
+      ]);
+      expect(all('row-error').length).toBe(0);
+    });
+
     it('removes an element and a block', () => {
       const block: RepeatBlock = { kind: 'repeat', times: 2, steps: [timeStep(60), timeStep(30)] };
       const { q, host, click } = setup({ steps: [timeStep(600), block] });
@@ -325,6 +381,32 @@ describe('WorkoutEditorComponent', () => {
       expect((q('total-duration') as HTMLInputElement).value).toBe('15:00');
     });
 
+    it('"usa calcolato" after an invalid duration clears the error and shows the computed value', () => {
+      const { q, host, type, click } = setup({ steps: [timeStep(600), timeStep(300)] });
+      type(q('total-duration'), '1:00:00');
+      type(q('total-duration'), '1:60');
+      expect(q('total-duration-error')).toBeTruthy();
+      expect(host.draft().manualDuration).toBe(3600);
+
+      click(q('total-duration-reset'));
+      expect(q('total-duration-error')).toBeNull();
+      expect(host.draft().manualDuration).toBeNull();
+      expect((q('total-duration') as HTMLInputElement).value).toBe('15:00');
+    });
+
+    it('"usa calcolato" after an invalid distance clears the error', () => {
+      const distance: Step = { ...timeStep(0), duration: { type: 'distance', value: 1500 } };
+      const { q, host, type, click } = setup({ steps: [distance] });
+      type(q('total-distance'), '10');
+      type(q('total-distance'), 'abc');
+      expect(q('total-distance-error')).toBeTruthy();
+
+      click(q('total-distance-reset'));
+      expect(q('total-distance-error')).toBeNull();
+      expect(host.draft().manualDistance).toBeNull();
+      expect((q('total-distance') as HTMLInputElement).value).toBe('1.5');
+    });
+
     it('rejects an invalid manual duration', () => {
       const { q, host, type } = setup({ steps: [timeStep(600)] });
       type(q('total-duration'), 'abc');
@@ -350,6 +432,29 @@ describe('WorkoutEditorComponent', () => {
       const lap: Step = { ...timeStep(0), duration: { type: 'lap_button' } };
       const { q } = setup({ steps: [lap] });
       expect((q('total-duration') as HTMLInputElement).value).toBe('');
+    });
+  });
+
+  describe('input errors exposed to the dialog', () => {
+    it('hasInputError follows row, repeat and total errors', () => {
+      const block: RepeatBlock = { kind: 'repeat', times: 3, steps: [timeStep(60)] };
+      const { q, all, type, editor } = setup({ steps: [timeStep(600), block] });
+      expect(editor().hasInputError()).toBe(false);
+
+      type(all('duration-time')[0], 'abc');
+      expect(editor().hasInputError()).toBe(true);
+      type(all('duration-time')[0], '5:00');
+      expect(editor().hasInputError()).toBe(false);
+
+      type(q('repeat-times'), '100');
+      expect(editor().hasInputError()).toBe(true);
+      type(q('repeat-times'), '4');
+      expect(editor().hasInputError()).toBe(false);
+
+      type(q('total-duration'), 'abc');
+      expect(editor().hasInputError()).toBe(true);
+      type(q('total-duration'), '');
+      expect(editor().hasInputError()).toBe(false);
     });
   });
 

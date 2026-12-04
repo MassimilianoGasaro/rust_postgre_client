@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  model,
+  signal,
+  viewChildren,
+} from '@angular/core';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { RepeatBlock, SPORTS, Step, WorkoutElement } from '../../core/api/workout-models';
@@ -443,6 +451,7 @@ function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
           </label>
           <span class="line">
             <input
+              #durationInput
               id="total-duration"
               type="text"
               inputmode="numeric"
@@ -464,7 +473,7 @@ function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
                 type="button"
                 class="link"
                 data-testid="total-duration-reset"
-                (click)="patch({ manualDuration: null })"
+                (click)="useComputedDuration(durationInput)"
               >
                 {{ 'workouts.totals.useComputed' | transloco }}
               </button>
@@ -483,6 +492,7 @@ function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
           </label>
           <span class="line">
             <input
+              #distanceInput
               id="total-distance"
               type="text"
               inputmode="decimal"
@@ -503,7 +513,7 @@ function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
                 type="button"
                 class="link"
                 data-testid="total-distance-reset"
-                (click)="patch({ manualDistance: null })"
+                (click)="useComputedDistance(distanceInput)"
               >
                 {{ 'workouts.totals.useComputed' | transloco }}
               </button>
@@ -545,6 +555,21 @@ export class WorkoutEditorComponent {
   protected readonly generations = computed(() => [this.epoch()]);
   protected readonly repeatErrors = signal<Record<number, string>>({});
   protected readonly totalErrors = signal<{ duration?: string; distance?: string }>({});
+
+  private readonly rows = viewChildren(StepRowComponent);
+  /**
+   * Un campo mostra un errore (riga, ripetizioni o totale): il testo non valido non è nella bozza,
+   * quindi chi salva deve bloccarsi anche se `validateDraft` è soddisfatta.
+   */
+  readonly hasInputError = computed(() => {
+    const totals = this.totalErrors();
+    return (
+      this.rows().some((r) => r.hasError()) ||
+      Object.keys(this.repeatErrors()).length > 0 ||
+      !!totals.duration ||
+      !!totals.distance
+    );
+  });
 
   private readonly allErrors = computed(
     () =>
@@ -623,6 +648,8 @@ export class WorkoutEditorComponent {
   protected dropTop(e: CdkDragDrop<unknown>): void {
     if (e.previousIndex === e.currentIndex) return;
     this.setSteps(moveItem(this.draft().steps, e.previousIndex, e.currentIndex));
+    // come per le frecce: errori, testo e unità per indice non devono restare sulla riga sbagliata
+    this.resetRows();
   }
 
   // --- blocchi ripetuti ---
@@ -673,9 +700,23 @@ export class WorkoutEditorComponent {
       ...b,
       steps: moveItem(b.steps, e.previousIndex, e.currentIndex),
     }));
+    this.resetRows();
   }
 
   // --- totali ---
+
+  /** "Usa calcolato": torna al totale calcolato e scarta l'eventuale testo non valido. */
+  protected useComputedDuration(input: HTMLInputElement): void {
+    this.totalErrors.update((e) => ({ ...e, duration: undefined }));
+    this.patch({ manualDuration: null });
+    input.value = this.durationText();
+  }
+
+  protected useComputedDistance(input: HTMLInputElement): void {
+    this.totalErrors.update((e) => ({ ...e, distance: undefined }));
+    this.patch({ manualDistance: null });
+    input.value = this.distanceText();
+  }
 
   protected onTotalDuration(text: string): void {
     if (text.trim() === '') {

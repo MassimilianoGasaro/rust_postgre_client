@@ -298,6 +298,44 @@ describe('WorkoutDialogComponent', () => {
       expect(q('linked-activity')!.textContent).toContain('Corsa 9');
     });
 
+    it("shows the activity time in the athlete's time zone", () => {
+      const { api, fixture, q } = setup();
+      const start = '2026-12-02T23:30:00Z';
+      api.openPlanned(
+        planned({ activity: activity(9, { start_time: start }) }),
+        [activity(8, { start_time: start })],
+        null,
+        'America/New_York',
+      );
+      fixture.detectChanges();
+      // a New York sono le 18:30 del 2 dicembre (in Italia sarebbe già il 3)
+      const linked = q('linked-activity')!.textContent!;
+      expect(linked).toContain('18:30');
+      expect(linked).toContain('2/12');
+      expect(q<HTMLSelectElement>('activity-select')!.options[0].textContent).toContain('18:30');
+    });
+
+    it('falls back to the browser time zone when the athlete time zone is missing or invalid', () => {
+      const { api, fixture, q } = setup();
+      const start = '2026-12-02T23:30:00Z';
+      const browser = new Intl.DateTimeFormat('it-IT', {
+        dateStyle: 'short',
+        timeStyle: 'short',
+      }).format(new Date(start));
+      api.openPlanned(
+        planned({ activity: activity(9, { start_time: start }) }),
+        [],
+        null,
+        'Not/AZone',
+      );
+      fixture.detectChanges();
+      expect(q('linked-activity')!.textContent).toContain(browser);
+
+      api.openPlanned(planned({ activity: activity(9, { start_time: start }) }), [], null);
+      fixture.detectChanges();
+      expect(q('linked-activity')!.textContent).toContain(browser);
+    });
+
     it('hides the activity picker when there are no day activities', () => {
       const { api, fixture, q } = setup();
       api.openPlanned(planned({ activity: activity(9) }), [], null);
@@ -362,6 +400,80 @@ describe('WorkoutDialogComponent', () => {
 
       type('name', 'Lento 2');
       expect(q('saved-to-library')).toBeNull();
+    });
+  });
+
+  describe('fields showing an input error', () => {
+    it('an invalid step time blocks Save: no request, popup open, error visible', () => {
+      const { api, fixture, ctrl, type, click, q, isOpen } = setup();
+      api.openPlanned(planned(), [], null);
+      fixture.detectChanges();
+
+      type('duration-time', '5:7');
+      expect(q('row-error')).not.toBeNull();
+      click('save');
+      ctrl.expectNone('/api/planned-workouts/11');
+      expect(isOpen()).toBe(true);
+      expect(q('row-error')).not.toBeNull();
+    });
+
+    it('an invalid manual total blocks Save', () => {
+      const { api, fixture, ctrl, type, click, isOpen } = setup();
+      api.openPlanned(planned(), [], null);
+      fixture.detectChanges();
+      type('total-duration', 'abc');
+      click('save');
+      ctrl.expectNone('/api/planned-workouts/11');
+      expect(isOpen()).toBe(true);
+    });
+
+    it('an invalid field blocks "Salva anche in libreria"', () => {
+      const { api, fixture, ctrl, type, click, q } = setup();
+      api.openPlanned(planned(), [], null);
+      fixture.detectChanges();
+      type('duration-time', '1:60');
+      click('save-to-library');
+      ctrl.expectNone('/api/workout-templates');
+      expect(q('saved-to-library')).toBeNull();
+    });
+
+    it('closing with only an invalid field typed asks for confirmation', () => {
+      const { api, fixture, type, click, isOpen, discard } = setup();
+      api.openPlanned(planned(), [], null);
+      fixture.detectChanges();
+      type('duration-time', 'abc');
+      click('cancel');
+      expect(discard().querySelector('dialog')!.hasAttribute('open')).toBe(true);
+      expect(isOpen()).toBe(true);
+    });
+
+    it('Save from the library tab with an invalid draft switches to the editor and shows the errors', async () => {
+      const { api, fixture, ctrl, click, q, flush } = setup();
+      api.openNewPlanned('2026-12-03', null);
+      fixture.detectChanges();
+      click('tab-library');
+      ctrl.expectOne('/api/workout-templates').flush([summary(4, 'Fondo lento')]);
+      await flush();
+
+      click('save');
+      ctrl.expectNone('/api/planned-workouts');
+      expect(q('library')).toBeNull();
+      expect(q('tab-scratch')!.getAttribute('aria-pressed')).toBe('true');
+      expect(q('error-nameRequired')).not.toBeNull();
+    });
+
+    it('"Salva anche in libreria" from the library tab with an invalid draft switches to the editor', async () => {
+      const { api, fixture, ctrl, click, q, flush } = setup();
+      api.openNewPlanned('2026-12-03', null);
+      fixture.detectChanges();
+      click('tab-library');
+      ctrl.expectOne('/api/workout-templates').flush([summary(4, 'Fondo lento')]);
+      await flush();
+
+      click('save-to-library');
+      ctrl.expectNone((r) => r.method === 'POST');
+      expect(q('library')).toBeNull();
+      expect(q('error-nameRequired')).not.toBeNull();
     });
   });
 

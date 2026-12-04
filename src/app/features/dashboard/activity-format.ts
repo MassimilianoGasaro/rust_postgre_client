@@ -22,6 +22,30 @@ export function formatActivityStart(
   return new Intl.DateTimeFormat(dateLocale(lang), { ...options, timeZone: 'UTC' }).format(shifted);
 }
 
+/**
+ * Data/ora di inizio nel fuso `timeZone` (IANA, ad es. quello dell'atleta del calendario);
+ * se il fuso manca o non è valido, nel fuso del browser.
+ */
+export function formatActivityStartInZone(
+  startIso: string,
+  timeZone: string | null | undefined,
+  lang: string,
+): string {
+  const start = new Date(startIso);
+  if (timeZone && !Number.isNaN(start.getTime())) {
+    try {
+      return new Intl.DateTimeFormat(dateLocale(lang), {
+        dateStyle: 'short',
+        timeStyle: 'short',
+        timeZone,
+      }).format(start);
+    } catch (e) {
+      if (!(e instanceof RangeError)) throw e;
+    }
+  }
+  return formatActivityStart(startIso, null, lang);
+}
+
 /** Metri di dislivello -> "123 m". */
 export function formatElevation(meters: number | null | undefined): string {
   if (meters === null || meters === undefined || !Number.isFinite(meters)) return MISSING;
