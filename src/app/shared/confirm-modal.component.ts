@@ -41,6 +41,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
       class="ui-dialog"
       aria-labelledby="confirm-title"
       (cancel)="$event.preventDefault(); finish(false)"
+      (keydown.escape)="$event.preventDefault(); finish(false)"
+      (close)="onNativeClose()"
       (click)="onBackdrop($event)"
     >
       <div class="body">
@@ -100,6 +102,19 @@ export class ConfirmModalComponent {
     this.opener?.focus();
     this.opener = null;
     this.resolve?.(ok);
+    this.resolve = null;
+  }
+
+  /**
+   * Chiusura nativa non passata da `finish` (es. un secondo Esc senza interazione, che il browser
+   * non lascia annullare): si risolve `ask()` con false invece di lasciarlo in sospeso.
+   */
+  protected onNativeClose(): void {
+    // l'evento è asincrono: se nel frattempo è stato riaperto non è una chiusura da gestire
+    if (this.dialog().nativeElement.open) return;
+    this.opener?.focus();
+    this.opener = null;
+    this.resolve?.(false);
     this.resolve = null;
   }
 

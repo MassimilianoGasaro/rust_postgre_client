@@ -73,6 +73,15 @@ export const routes: Routes = [
           import('./features/coach/athlete-dashboard.page').then((m) => m.AthleteDashboardPage),
       },
       {
+        path: 'calendar',
+        loadComponent: () =>
+          import('./features/calendar/calendar.page').then((m) => m.CalendarPage),
+      },
+      {
+        path: 'library',
+        loadComponent: () => import('./features/library/library.page').then((m) => m.LibraryPage),
+      },
+      {
         path: 'profile',
         loadComponent: () => import('./features/profile/profile.page').then((m) => m.ProfilePage),
       },

@@ -6,11 +6,49 @@
     "dashboard": "Dashboard",
     "import": "Importa",
     "myCoach": "Il mio allenatore",
+    "calendar": "Calendario",
+    "library": "Libreria",
     "requests": "Richieste",
     "athletes": "Atleti",
     "profile": "Profilo",
     "pendingBadge": "{{count}} richieste in attesa",
     "pendingBadgeOne": "1 richiesta in attesa"
+  },
+  "calendar": {
+    "done": "Svolto",
+    "missed": "Non svolto",
+    "addWorkout": "Aggiungi allenamento",
+    "title": "Calendario",
+    "athlete": "Atleta",
+    "chooseAthlete": "Scegli un atleta",
+    "prevWeek": "Settimana precedente",
+    "nextWeek": "Settimana successiva",
+    "today": "Oggi",
+    "loading": "Caricamento in corso…",
+    "weekPlanned": "Previsto",
+    "weekDone": "Svolto",
+    "noAthletes": "Non hai ancora atleti collegati.",
+    "goToAthletes": "Vai agli atleti",
+    "invalidAthlete": "L’atleta indicato non è valido. Scegline uno dall’elenco.",
+    "rest": "Riposo",
+    "previousDays": "Giorni precedenti",
+    "retry": "Riprova"
+  },
+  "library": {
+    "title": "Libreria",
+    "new": "Nuovo modello",
+    "loading": "Caricamento in corso…",
+    "empty": "Nessun modello salvato. Creane uno con “Nuovo modello”.",
+    "noResults": "Nessun modello corrisponde alla ricerca.",
+    "search": "Cerca per nome",
+    "sportFilter": "Filtra per sport",
+    "allSports": "Tutti gli sport",
+    "edit": "Modifica",
+    "duplicate": "Duplica",
+    "delete": "Elimina",
+    "copySuffix": "copia",
+    "deleteTitle": "Eliminare il modello?",
+    "deleteMessage": "Il modello sarà eliminato dalla libreria. Gli allenamenti già pianificati non cambiano."
   },
   "shell": {
     "menu": "Apri il menu",
@@ -341,11 +379,14 @@
     "athlete": {
       "loading": "Caricamento in corso…",
       "back": "Torna agli atleti",
-      "title": "Dashboard di {{athlete}}"
+      "title": "Dashboard di {{athlete}}",
+      "calendar": "Calendario"
     }
   },
   "errors": {
     "ACCOUNT_DISABLED": "Questo account è disattivato.",
+    "ACTIVITY_LINK_TAKEN": "Questa attività è già collegata a un altro allenamento pianificato.",
+    "ACTIVITY_NOT_FOUND": "Attività non trovata.",
     "ARCHIVE_TOO_LARGE": "L'archivio è troppo grande una volta decompresso.",
     "ATHLETE_ACCESS_DENIED": "Non hai accesso ai dati di questo atleta.",
     "BAD_REQUEST": "Richiesta non valida.",
@@ -370,11 +411,128 @@
     "NOT_FOUND": "Risorsa non trovata.",
     "NO_FILES": "Nessun file selezionato.",
     "PARSE_ERROR": "Impossibile leggere il file.",
+    "PLANNED_WORKOUT_NOT_FOUND": "Allenamento pianificato non trovato.",
     "ROLE_FORBIDDEN": "Il tuo ruolo non può eseguire questa operazione.",
     "UNAUTHORIZED": "Sessione non valida: accedi di nuovo.",
     "UNSUPPORTED_FORMAT": "Formato di file non supportato.",
     "UPLOAD_TOO_LARGE": "Il caricamento supera la dimensione massima.",
     "USERNAME_TAKEN": "Questo nome utente è già in uso.",
-    "VALIDATION_FAILED": "Alcuni dati non sono validi. Controlla e riprova."
+    "VALIDATION_FAILED": "Alcuni dati non sono validi. Controlla e riprova.",
+    "WORKOUT_TEMPLATE_NOT_FOUND": "Modello di allenamento non trovato."
+  },
+  "workouts": {
+    "fields": {
+      "sport": "Sport",
+      "name": "Nome",
+      "description": "Descrizione",
+      "descriptionCount": "{{count}}/{{max}}"
+    },
+    "editor": {
+      "steps": "Contenuto",
+      "addStep": "Step",
+      "addRepeat": "Blocco ripetuto",
+      "addStepInBlock": "Step nel blocco",
+      "repeat": "Ripeti",
+      "times": "volte",
+      "removeStep": "Elimina step",
+      "removeBlock": "Elimina blocco",
+      "moveUp": "Sposta su",
+      "moveDown": "Sposta giù",
+      "drag": "Trascina per riordinare",
+      "empty": "Nessuno step: aggiungine uno."
+    },
+    "step": {
+      "type": {
+        "label": "Tipo",
+        "warmup": "Riscaldamento",
+        "active": "Allenamento",
+        "recovery": "Recupero",
+        "cooldown": "Defaticamento"
+      },
+      "duration": {
+        "label": "Durata",
+        "time": "Tempo",
+        "distance": "Distanza",
+        "lap_button": "Tasto lap",
+        "timeHint": "h:mm:ss",
+        "distanceUnit": "Unità di distanza"
+      },
+      "target": {
+        "label": "Obiettivo",
+        "none": "Nessuno",
+        "pace": "Ritmo",
+        "heart_rate": "Frequenza cardiaca",
+        "power": "Potenza",
+        "cadence": "Cadenza"
+      },
+      "min": "Min",
+      "max": "Max",
+      "unit": {
+        "pace_km": "min/km",
+        "pace_100m": "min/100 m",
+        "heart_rate": "bpm",
+        "power": "W",
+        "spm": "spm",
+        "rpm": "rpm"
+      }
+    },
+    "totals": {
+      "title": "Totali",
+      "duration": "Durata totale",
+      "distance": "Distanza totale (km)",
+      "computed": "calcolato",
+      "manual": "manuale",
+      "useComputed": "Usa calcolato"
+    },
+    "errors": {
+      "sportRequired": "Scegli uno sport.",
+      "nameRequired": "Il nome è obbligatorio.",
+      "nameTooLong": "Il nome può avere al massimo 100 caratteri.",
+      "descriptionTooLong": "La descrizione può avere al massimo 300 caratteri.",
+      "tooManyElements": "Al massimo 50 elementi.",
+      "repeatTimes": "Le ripetizioni devono essere da 2 a 99.",
+      "repeatSteps": "Un blocco ripetuto deve avere da 1 a 20 step.",
+      "stepValue": "Durate, distanze e obiettivi devono essere maggiori di zero.",
+      "manualTotal": "I totali manuali devono essere maggiori di zero.",
+      "invalidClock": "Formato non valido: usa mm:ss o h:mm:ss.",
+      "invalidNumber": "Inserisci un numero maggiore di zero.",
+      "invalidInteger": "Inserisci un numero intero maggiore di zero.",
+      "invalidRepeat": "Inserisci un numero intero da 2 a 99."
+    },
+    "dialog": {
+      "titleNewPlanned": "Nuovo allenamento",
+      "titleEditPlanned": "Modifica allenamento",
+      "titleNewTemplate": "Nuovo modello",
+      "titleEditTemplate": "Modifica modello",
+      "loading": "Caricamento in corso…",
+      "date": "Data",
+      "source": "Origine dell'allenamento",
+      "tabScratch": "Da zero",
+      "tabLibrary": "Dalla libreria",
+      "search": "Cerca per nome",
+      "libraryEmpty": "La libreria è vuota.",
+      "noResults": "Nessun modello corrisponde alla ricerca.",
+      "save": "Salva",
+      "delete": "Elimina",
+      "saveToLibrary": "Salva anche in libreria",
+      "savedToLibrary": "Salvato in libreria",
+      "discardTitle": "Scartare le modifiche?",
+      "discardMessage": "Le modifiche non salvate andranno perse.",
+      "discardConfirm": "Scarta",
+      "deleteTitle": "Eliminare l'allenamento?",
+      "deletePlanned": "L'allenamento pianificato verrà eliminato.",
+      "deleteTemplate": "Il modello verrà eliminato dalla libreria.",
+      "activity": {
+        "title": "Attività svolta",
+        "none": "Nessuna attività collegata.",
+        "unlink": "Scollega",
+        "change": "Cambia",
+        "link": "Collega",
+        "choose": "Attività del giorno"
+      },
+      "errors": {
+        "date": "Inserisci una data valida."
+      }
+    }
   }
 }
