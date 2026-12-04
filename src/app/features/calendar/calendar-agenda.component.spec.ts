@@ -333,6 +333,67 @@ describe('CalendarAgendaComponent', () => {
     expect(ctx.el().querySelector('[data-testid="error"]')).toBeNull();
   });
 
+  it('a failed loadMore() shows the error with "Riprova" at the bottom and retries the same range', async () => {
+    const ctx = await setup();
+    req(ctx.ctrl, '2026-12-03', '2026-12-16').flush(calendar('2026-12-03', '2026-12-16'));
+    await ctx.settle();
+
+    ctx.agenda().loadMore();
+    req(ctx.ctrl, '2026-12-17', '2026-12-30').flush(
+      { error: 'x', code: 'INTERNAL', status: 500 },
+      { status: 500, statusText: 'Err' },
+    );
+    await ctx.settle();
+    // i giorni già caricati restano, l'errore è in fondo (dopo il sentinella) e non in cima
+    expect(dayDates(ctx).length).toBe(14);
+    expect(ctx.el().querySelector('[data-testid="error"]')).toBeNull();
+    const bottom = ctx.el().querySelector('[data-testid="error-more"]')!;
+    expect(bottom.textContent).toContain(itJson.errors.INTERNAL);
+    const sentinel = ctx.el().querySelector('[data-testid="sentinel"]')!;
+    expect(
+      sentinel.compareDocumentPosition(bottom) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    const retry = ctx.el().querySelector<HTMLButtonElement>('[data-testid="retry-more"]')!;
+    expect(retry.textContent).toContain(itJson.calendar.retry);
+
+    retry.click();
+    req(ctx.ctrl, '2026-12-17', '2026-12-30').flush(
+      calendar('2026-12-17', '2026-12-30', { planned_workouts: [planned(2, '2026-12-20')] }),
+    );
+    await ctx.settle();
+    expect(dayDates(ctx).length).toBe(28);
+    expect(dayDates(ctx)[14]).toBe('2026-12-17');
+    expect(ctx.el().querySelector('[data-testid="error-more"]')).toBeNull();
+    expect(ctx.el().querySelector('[data-testid="retry-more"]')).toBeNull();
+  });
+
+  it('a failed loadPrevious() shows the error with "Riprova" at the top and retries the same range', async () => {
+    const ctx = await setup();
+    req(ctx.ctrl, '2026-12-03', '2026-12-16').flush(calendar('2026-12-03', '2026-12-16'));
+    await ctx.settle();
+
+    ctx.agenda().loadPrevious();
+    req(ctx.ctrl, '2026-11-19', '2026-12-02').flush(
+      { error: 'x', code: 'INTERNAL', status: 500 },
+      { status: 500, statusText: 'Err' },
+    );
+    await ctx.settle();
+    expect(dayDates(ctx).length).toBe(14);
+    expect(ctx.el().querySelector('[data-testid="error"]')).toBeNull();
+    expect(ctx.el().querySelector('[data-testid="error-more"]')).toBeNull();
+    const top = ctx.el().querySelector('[data-testid="error-previous"]')!;
+    expect(top.textContent).toContain(itJson.errors.INTERNAL);
+    const firstDay = ctx.el().querySelector('[data-testid="day"]')!;
+    expect(firstDay.compareDocumentPosition(top) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+
+    ctx.el().querySelector<HTMLButtonElement>('[data-testid="retry-previous"]')!.click();
+    req(ctx.ctrl, '2026-11-19', '2026-12-02').flush(calendar('2026-11-19', '2026-12-02'));
+    await ctx.settle();
+    expect(dayDates(ctx).length).toBe(28);
+    expect(dayDates(ctx)[0]).toBe('2026-11-19');
+    expect(ctx.el().querySelector('[data-testid="error-previous"]')).toBeNull();
+  });
+
   it('emits open with the workout and the activities of its day, and add with the date', async () => {
     const ctx = await setup();
     const opened = planned(1, '2026-12-04', {
@@ -357,9 +418,12 @@ describe('CalendarAgendaComponent', () => {
     const event = ctx.host.opened[0] as {
       workout: PlannedWorkout;
       dayActivities: ActivitySummary[];
+      timeZone: string | null;
     };
     expect(event.workout.id).toBe(1);
     expect(event.dayActivities.map((a) => a.id).sort()).toEqual([11, 12]);
+    // l'ora delle attività va mostrata nel fuso dell'atleta del calendario
+    expect(event.timeZone).toBe('Europe/Rome');
 
     ctx
       .el()

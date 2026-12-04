@@ -31,7 +31,8 @@
     "goToAthletes": "Go to athletes",
     "invalidAthlete": "The athlete in the link is not valid. Choose one from the list.",
     "rest": "Rest",
-    "previousDays": "Previous days"
+    "previousDays": "Previous days",
+    "retry": "Retry"
   },
   "library": {
     "title": "Library",

@@ -189,8 +189,8 @@ describe('CalendarPage', () => {
       const newPlanned = vi.spyOn(dialog, 'openNewPlanned').mockImplementation(() => undefined);
       const workout = planned(1, '2026-12-04');
       const acts = [activity({ id: 11, local_date: '2026-12-04' })];
-      agenda(ctx).open.emit({ workout, dayActivities: acts });
-      expect(open).toHaveBeenCalledWith(workout, acts, null);
+      agenda(ctx).open.emit({ workout, dayActivities: acts, timeZone: 'America/New_York' });
+      expect(open).toHaveBeenCalledWith(workout, acts, null, 'America/New_York');
       agenda(ctx).add.emit('2026-12-05');
       expect(newPlanned).toHaveBeenCalledWith('2026-12-05', null);
     });
@@ -311,6 +311,7 @@ describe('CalendarPage', () => {
         calendar({
           planned_workouts: [opened, planned(2, '2026-12-01', { activity: other })],
           unplanned_activities: [free, elsewhere],
+          timezone: 'America/New_York',
         }),
       );
       await ctx.settle();
@@ -319,10 +320,11 @@ describe('CalendarPage', () => {
       const spy = vi.spyOn(dialog, 'openPlanned').mockImplementation(() => undefined);
       week(ctx).open.emit(opened);
       expect(spy).toHaveBeenCalledTimes(1);
-      const [w, acts, athleteId] = spy.mock.calls[0];
+      const [w, acts, athleteId, timeZone] = spy.mock.calls[0];
       expect(w.id).toBe(1);
       expect(acts.map((a) => a.id).sort()).toEqual([11, 12]);
       expect(athleteId).toBeNull();
+      expect(timeZone).toBe('America/New_York');
     });
 
     it('a successful move shows the card on the new day at once, PATCHes, then reloads', async () => {

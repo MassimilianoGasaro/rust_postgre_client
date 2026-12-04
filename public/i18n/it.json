@@ -31,7 +31,8 @@
     "goToAthletes": "Vai agli atleti",
     "invalidAthlete": "L’atleta indicato non è valido. Scegline uno dall’elenco.",
     "rest": "Riposo",
-    "previousDays": "Giorni precedenti"
+    "previousDays": "Giorni precedenti",
+    "retry": "Riprova"
   },
   "library": {
     "title": "Libreria",

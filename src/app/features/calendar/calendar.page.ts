@@ -199,7 +199,14 @@ const inRange = (iso: string) => {
           <app-calendar-agenda
             [athleteId]="athleteId()"
             [today]="todayIso()"
-            (open)="dialog().openPlanned($event.workout, $event.dayActivities, athleteId())"
+            (open)="
+              dialog().openPlanned(
+                $event.workout,
+                $event.dayActivities,
+                athleteId(),
+                $event.timeZone
+              )
+            "
             (add)="dialog().openNewPlanned($event, athleteId())"
           />
         }
@@ -405,7 +412,13 @@ export class CalendarPage {
 
   /** Popup di modifica; "Cambia attività" propone le attività dello stesso giorno non collegate a questo. */
   protected openWorkout(workout: PlannedWorkout): void {
-    this.dialog().openPlanned(workout, dayActivities(this.shown(), workout), this.athleteId());
+    const data = this.shown();
+    this.dialog().openPlanned(
+      workout,
+      dayActivities(data, workout),
+      this.athleteId(),
+      data?.timezone ?? null,
+    );
   }
 
   /** Spostamento ottimistico: la card cambia giorno subito; se il server rifiuta torna al suo posto. */
