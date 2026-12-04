@@ -221,6 +221,8 @@
       "scope": "Analysing: {{sport}} (activities of at least 15 minutes with HR)",
       "unsupported": "Fitness charts are available for running, walking, hiking and cycling.",
       "empty": "At least 2 activities with heart rate and speed are needed in the selected period.",
+      "noConsent": "Fitness metrics use heart rate, which you are not sharing.",
+      "noConsentLink": "Give consent in your profile",
       "band": {
         "label": "HR band",
         "min": "Min bpm",

@@ -221,6 +221,8 @@
       "scope": "Analisi su: {{sport}} (attività di almeno 15 minuti con FC)",
       "unsupported": "I grafici di forma sono disponibili per corsa, camminata, escursionismo e ciclismo.",
       "empty": "Servono almeno 2 attività con frequenza cardiaca e velocità nel periodo selezionato.",
+      "noConsent": "Le metriche di forma usano la frequenza cardiaca, che non stai condividendo.",
+      "noConsentLink": "Dai il consenso nel profilo",
       "band": {
         "label": "Fascia FC",
         "min": "Min bpm",
