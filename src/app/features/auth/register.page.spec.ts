@@ -141,7 +141,15 @@ describe('RegisterPage', () => {
     toggle(ctx, 'service-consent');
     expect(ctx.el.textContent).toContain(itJson.auth.serviceConsentRequired);
     expect(ctx.el.querySelector('.ui-hint--error')).not.toBeNull();
+    const box = ctx.el.querySelector('[data-testid="service-consent"]')!;
+    expect(ctx.el.querySelector('#register-service-consent-hint')).not.toBeNull();
+    expect(box.getAttribute('aria-invalid')).toBe('true');
+    expect(box.getAttribute('aria-describedby')).toBe('register-service-consent-hint');
     expect(submitBtn(ctx.el).disabled).toBe(true);
+    toggle(ctx, 'service-consent');
+    expect(ctx.el.querySelector('#register-service-consent-hint')).toBeNull();
+    expect(box.getAttribute('aria-invalid')).toBeNull();
+    expect(box.getAttribute('aria-describedby')).toBeNull();
   });
 
   it('sends both consents and the policy version', () => {

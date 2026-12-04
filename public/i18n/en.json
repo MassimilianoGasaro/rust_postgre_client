@@ -321,6 +321,7 @@
     "privacy": {
       "title": "Privacy",
       "hrConsent": "I consent to the processing of my heart rate data (from imported activities and from my profile) for training statistics.",
+      "hrConsentHint": "Activities already imported stay without heart rate.",
       "policyLink": "Read the privacy policy",
       "revoke": {
         "title": "Withdraw consent?",

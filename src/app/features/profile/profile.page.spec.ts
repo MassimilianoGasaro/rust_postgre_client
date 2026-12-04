@@ -306,6 +306,49 @@ describe('ProfilePage', () => {
       expect(toggle(ctx).checked).toBe(true);
     });
 
+    it('shows the already-imported hint only without consent', async () => {
+      const off = await setup('athlete', {}, false);
+      expect(q('hr-consent-hint', off.el)!.textContent).toContain(
+        itJson.profile.privacy.hrConsentHint,
+      );
+      TestBed.resetTestingModule();
+      const on = await setup();
+      expect(q('hr-consent-hint', on.el)).toBeNull();
+    });
+
+    it('disables the toggle while a save is in flight', async () => {
+      const ctx = await setup();
+      expect(toggle(ctx).disabled).toBe(false);
+      type(ctx, 'weight', '72');
+      submit(ctx);
+      expect(toggle(ctx).disabled).toBe(true);
+      patchReq(ctx).flush({ ...ctx.loaded, profile: { ...ctx.loaded.profile, weight_kg: 72 } });
+      ctx.fixture.detectChanges();
+      expect(toggle(ctx).disabled).toBe(false);
+    });
+
+    it('ignores a consent change made during a save and restores the toggle', async () => {
+      const ctx = await setup('athlete', {}, false);
+      type(ctx, 'weight', '72');
+      submit(ctx);
+      flip(ctx, true);
+      ctx.ctrl.expectNone({ method: 'PUT', url: '/api/users/me/hr-consent' });
+      expect(toggle(ctx).checked).toBe(false);
+      patchReq(ctx).flush(ctx.loaded);
+    });
+
+    it('disables Save while a consent request is in flight', async () => {
+      const ctx = await setup('athlete', {}, false);
+      type(ctx, 'weight', '72');
+      expect(save(ctx).disabled).toBe(false);
+      flip(ctx, true);
+      const req = consentReq(ctx);
+      expect(save(ctx).disabled).toBe(true);
+      submit(ctx);
+      ctx.ctrl.expectNone({ method: 'PATCH', url: '/api/users/me' });
+      req.flush({ ...ctx.loaded, hr_consent: true });
+    });
+
     it('does not send heart rate in the PATCH without consent', async () => {
       const ctx = await setup('athlete', {}, false);
       type(ctx, 'weight', '72');

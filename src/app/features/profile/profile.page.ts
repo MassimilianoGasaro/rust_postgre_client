@@ -359,7 +359,7 @@ const paceValidator = (c: AbstractControl): ValidationErrors | null =>
             class="ui-btn"
             type="submit"
             data-testid="save"
-            [disabled]="!canSave() || saving()"
+            [disabled]="!canSave() || saving() || consentBusy()"
           >
             {{ (saving() ? 'profile.saving' : 'profile.save') | transloco }}
           </button>
@@ -373,11 +373,16 @@ const paceValidator = (c: AbstractControl): ValidationErrors | null =>
             type="checkbox"
             data-testid="hr-consent-toggle"
             [checked]="hrConsent()"
-            [disabled]="consentBusy()"
+            [disabled]="consentBusy() || saving()"
             (change)="changeHrConsent($event)"
           />
           <span>{{ 'profile.privacy.hrConsent' | transloco }}</span>
         </label>
+        @if (!hrConsent()) {
+          <p class="ui-hint" data-testid="hr-consent-hint">
+            {{ 'profile.privacy.hrConsentHint' | transloco }}
+          </p>
+        }
         @if (consentError()) {
           <p class="ui-alert ui-alert--error" role="alert" data-testid="consent-error">
             {{ consentError()! | transloco }}
@@ -578,7 +583,7 @@ export class ProfilePage {
   }
 
   protected save(): void {
-    if (!this.canSave() || this.saving()) return;
+    if (!this.canSave() || this.saving() || this.consentBusy()) return;
     const patch = this.patch();
     this.saving.set(true);
     this.saveError.set(null);
@@ -620,9 +625,18 @@ export class ProfilePage {
   protected async changeHrConsent(event: Event): Promise<void> {
     const box = event.target as HTMLInputElement;
     const consent = box.checked;
+    // il salvataggio del profilo e il cambio di consenso non si sovrappongono
+    if (this.saving()) {
+      box.checked = !consent;
+      return;
+    }
     this.consentError.set(null);
     if (!consent && !(await this.revokeModal()?.ask())) {
       box.checked = true;
+      return;
+    }
+    if (this.saving()) {
+      box.checked = !consent;
       return;
     }
     this.consentBusy.set(true);

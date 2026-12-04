@@ -321,6 +321,7 @@
     "privacy": {
       "title": "Privacy",
       "hrConsent": "Acconsento al trattamento dei dati sulla mia frequenza cardiaca (dalle attività importate e dal profilo) per le statistiche di allenamento.",
+      "hrConsentHint": "Le attività già importate restano senza frequenza cardiaca.",
       "policyLink": "Leggi l'informativa privacy",
       "revoke": {
         "title": "Revocare il consenso?",

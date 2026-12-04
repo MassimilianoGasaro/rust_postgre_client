@@ -95,7 +95,15 @@ import { AUTH_PAGE_STYLES } from './auth-page.styles';
 
         <div class="ui-form-row">
           <label class="ui-check">
-            <input type="checkbox" formControlName="serviceConsent" data-testid="service-consent" />
+            <input
+              type="checkbox"
+              formControlName="serviceConsent"
+              data-testid="service-consent"
+              [attr.aria-invalid]="serviceConsentMissing() ? true : null"
+              [attr.aria-describedby]="
+                serviceConsentMissing() ? 'register-service-consent-hint' : null
+              "
+            />
             <span
               >{{ 'auth.serviceConsentBefore' | transloco
               }}<a class="ui-link" routerLink="/privacy" target="_blank" rel="noopener">{{
@@ -104,11 +112,8 @@ import { AUTH_PAGE_STYLES } from './auth-page.styles';
               >{{ 'auth.serviceConsentAfter' | transloco }}</span
             >
           </label>
-          @if (
-            (form.controls.serviceConsent.touched || form.controls.serviceConsent.dirty) &&
-            !form.controls.serviceConsent.value
-          ) {
-            <small class="ui-hint ui-hint--error" role="alert">{{
+          @if (serviceConsentMissing()) {
+            <small class="ui-hint ui-hint--error" id="register-service-consent-hint" role="alert">{{
               'auth.serviceConsentRequired' | transloco
             }}</small>
           }
@@ -144,6 +149,12 @@ export class RegisterPage {
     serviceConsent: [false, [Validators.requiredTrue]],
     hrConsent: [false],
   });
+  /** Il promemoria compare solo dopo che l'utente ha toccato la casella e l'ha lasciata vuota. */
+  protected serviceConsentMissing(): boolean {
+    const c = this.form.controls.serviceConsent;
+    return (c.touched || c.dirty) && !c.value;
+  }
+
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 
