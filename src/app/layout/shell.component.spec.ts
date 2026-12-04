@@ -274,6 +274,15 @@ describe('ShellComponent', () => {
       expect(panel(el)).toBeNull();
     });
 
+    it('links to the privacy policy', () => {
+      const { el, fixture } = setup('athlete', false);
+      userToggle(el).click();
+      fixture.detectChanges();
+      const link = panel(el)!.querySelector<HTMLAnchorElement>('a[data-testid="nav-privacy"]');
+      expect(link?.getAttribute('href')).toBe('/privacy');
+      expect(link?.textContent).toContain(itJson.nav.privacy);
+    });
+
     it('logs out', () => {
       const { el, fixture, logout } = setup('athlete', false);
       userToggle(el).click();

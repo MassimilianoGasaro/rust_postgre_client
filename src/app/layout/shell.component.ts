@@ -393,6 +393,15 @@ const NAV_ITEMS: Record<Role, NavItem[]> = {
                   <app-icon name="user" />
                   {{ 'nav.profile' | transloco }}
                 </a>
+                <a
+                  class="ui-menu__item"
+                  routerLink="/privacy"
+                  data-testid="nav-privacy"
+                  (click)="onNavigate()"
+                >
+                  <app-icon name="lock" />
+                  {{ 'nav.privacy' | transloco }}
+                </a>
                 <button
                   class="ui-menu__item"
                   type="button"

@@ -74,6 +74,9 @@ import { AUTH_PAGE_STYLES } from './auth-page.styles';
         {{ 'auth.noAccount' | transloco }}
         <a class="ui-link" routerLink="/register">{{ 'auth.register' | transloco }}</a>
       </p>
+      <p class="foot">
+        <a class="ui-link" routerLink="/privacy">{{ 'auth.privacyLink' | transloco }}</a>
+      </p>
     </app-auth-layout>
   `,
 })

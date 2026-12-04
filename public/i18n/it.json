@@ -11,6 +11,7 @@
     "requests": "Richieste",
     "athletes": "Atleti",
     "profile": "Profilo",
+    "privacy": "Informativa privacy",
     "pendingBadge": "{{count}} richieste in attesa",
     "pendingBadgeOne": "1 richiesta in attesa"
   },
@@ -145,7 +146,8 @@
     "registerSubtitle": "Tutti i tuoi allenamenti in un unico posto",
     "emailPlaceholder": "nome@esempio.com",
     "show": "Mostra",
-    "hide": "Nascondi"
+    "hide": "Nascondi",
+    "privacyLink": "Informativa privacy"
   },
   "common": {
     "cancel": "Annulla",
@@ -535,6 +537,72 @@
       "errors": {
         "date": "Inserisci una data valida."
       }
+    }
+  },
+  "privacy": {
+    "title": "Informativa privacy",
+    "version": "Versione del 4 dicembre 2026",
+    "back": "Indietro",
+    "s1": {
+      "title": "Titolare e contatto",
+      "body1": "Il titolare del trattamento dei dati è Massimiliano Gasaro, a titolo privato.",
+      "body2": "Per qualsiasi domanda o richiesta sui tuoi dati scrivi a:"
+    },
+    "s2": {
+      "title": "Quali dati trattiamo",
+      "body1": "Per farti usare VO2maxxy trattiamo questi dati.",
+      "body2": "Account: email, nome utente, ruolo e password (che conserviamo solo in forma cifrata).",
+      "body3": "Profilo: lingua, fuso orario, data di nascita, sesso, peso, FTP e ritmo soglia.",
+      "body4": "Attività importate, con il file originale e il tracciato GPS.",
+      "body5": "Frequenza cardiaca: solo se ci dai il consenso.",
+      "body6": "Allenamenti pianificati e modelli di allenamento.",
+      "body7": "Collegamenti con il coach."
+    },
+    "s3": {
+      "title": "Perché li trattiamo",
+      "body1": "Usiamo i tuoi dati per fornirti il servizio: archivio delle attività, statistiche, calendario e condivisione con il coach scelto dall'atleta."
+    },
+    "s4": {
+      "title": "Su quale base",
+      "body1": "Per fornire il servizio: il contratto con te (art. 6.1.b del GDPR).",
+      "body2": "Per la frequenza cardiaca: il tuo consenso esplicito (art. 9.2.a del GDPR). Il consenso è facoltativo."
+    },
+    "s5": {
+      "title": "Chi vede i tuoi dati",
+      "body1": "I tuoi dati sono visibili a te.",
+      "body2": "Sono visibili anche al coach che hai collegato, finché il collegamento è attivo.",
+      "body3": "Nessun altro utente li vede."
+    },
+    "s6": {
+      "title": "I fornitori che usiamo",
+      "body1": "Ci appoggiamo a questi fornitori, che trattano i dati per conto del titolare:",
+      "body2": "Render: i server dell'API (a Francoforte).",
+      "body3": "Neon: il database.",
+      "body4": "Cloudflare: la pubblicazione del sito."
+    },
+    "s7": {
+      "title": "Per quanto tempo li conserviamo",
+      "body1": "Conserviamo i tuoi dati finché il tuo account esiste.",
+      "body2": "Se elimini un'attività o l'account, cancelliamo i relativi dati e file.",
+      "body3": "I backup dei fornitori possono conservarli ancora per un periodo limitato."
+    },
+    "s8": {
+      "title": "I tuoi diritti",
+      "body1": "Hai questi diritti sui tuoi dati:",
+      "body2": "accesso, rettifica, limitazione e opposizione al trattamento;",
+      "body3": "cancellazione, anche dal profilo;",
+      "body4": "portabilità, scrivendo all'email indicata sopra;",
+      "body5": "revoca del consenso alla frequenza cardiaca, dal profilo: non ha effetto sui trattamenti già fatti;",
+      "body6": "reclamo al Garante per la protezione dei dati personali, sul sito:"
+    },
+    "s9": {
+      "title": "Cookie e strumenti nel browser",
+      "body1": "Nel tuo browser salviamo solo il token di accesso e la lingua scelta. Sono strumenti tecnici.",
+      "body2": "Non usiamo cookie di profilazione né statistiche di terze parti."
+    },
+    "s10": {
+      "title": "Età minima",
+      "body1": "Per usare VO2maxxy devi avere almeno 14 anni."
     }
   }
 }

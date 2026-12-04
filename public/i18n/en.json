@@ -11,6 +11,7 @@
     "requests": "Requests",
     "athletes": "Athletes",
     "profile": "Profile",
+    "privacy": "Privacy policy",
     "pendingBadge": "{{count}} pending requests",
     "pendingBadgeOne": "1 pending request"
   },
@@ -145,7 +146,8 @@
     "registerSubtitle": "All your training in one place",
     "emailPlaceholder": "name@example.com",
     "show": "Show",
-    "hide": "Hide"
+    "hide": "Hide",
+    "privacyLink": "Privacy policy"
   },
   "common": {
     "cancel": "Cancel",
@@ -535,6 +537,72 @@
       "errors": {
         "date": "Enter a valid date."
       }
+    }
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "version": "Version of 4 December 2026",
+    "back": "Back",
+    "s1": {
+      "title": "Data controller and contact",
+      "body1": "The data controller is Massimiliano Gasaro, acting as a private individual.",
+      "body2": "For any question or request about your data, write to:"
+    },
+    "s2": {
+      "title": "What data we process",
+      "body1": "To let you use VO2maxxy we process this data.",
+      "body2": "Account: email, username, role and password (which we store only in encrypted form).",
+      "body3": "Profile: language, time zone, date of birth, sex, weight, FTP and threshold pace.",
+      "body4": "Imported activities, with the original file and the GPS track.",
+      "body5": "Heart rate: only if you give your consent.",
+      "body6": "Planned workouts and workout templates.",
+      "body7": "Links with your coach."
+    },
+    "s3": {
+      "title": "Why we process it",
+      "body1": "We use your data to provide the service: activity archive, statistics, calendar and sharing with the coach the athlete chooses."
+    },
+    "s4": {
+      "title": "Legal basis",
+      "body1": "To provide the service: the contract with you (art. 6.1.b GDPR).",
+      "body2": "For heart rate: your explicit consent (art. 9.2.a GDPR). Consent is optional."
+    },
+    "s5": {
+      "title": "Who sees your data",
+      "body1": "Your data is visible to you.",
+      "body2": "It is also visible to the coach you linked, for as long as the link is active.",
+      "body3": "No other user sees it."
+    },
+    "s6": {
+      "title": "The providers we use",
+      "body1": "We rely on these providers, who process data on behalf of the controller:",
+      "body2": "Render: the API servers (in Frankfurt).",
+      "body3": "Neon: the database.",
+      "body4": "Cloudflare: publishing the website."
+    },
+    "s7": {
+      "title": "How long we keep it",
+      "body1": "We keep your data for as long as your account exists.",
+      "body2": "If you delete an activity or your account, we delete the related data and files.",
+      "body3": "The providers' backups may keep them for a limited time."
+    },
+    "s8": {
+      "title": "Your rights",
+      "body1": "You have these rights over your data:",
+      "body2": "access, rectification, restriction and objection to processing;",
+      "body3": "erasure, also from your profile;",
+      "body4": "portability, by writing to the email address above;",
+      "body5": "withdrawal of your heart rate consent, from your profile: it does not affect processing already carried out;",
+      "body6": "a complaint to the Italian data protection authority (Garante), on its website:"
+    },
+    "s9": {
+      "title": "Cookies and browser storage",
+      "body1": "We store only the access token and your chosen language in your browser. They are technical tools.",
+      "body2": "We use no profiling cookies and no third-party analytics."
+    },
+    "s10": {
+      "title": "Minimum age",
+      "body1": "You must be at least 14 years old to use VO2maxxy."
     }
   }
 }

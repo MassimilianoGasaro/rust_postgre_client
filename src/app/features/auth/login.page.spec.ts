@@ -120,6 +120,12 @@ describe('LoginPage', () => {
     expect(link?.textContent).toContain(itJson.auth.forgotLink);
   });
 
+  it('links to the privacy policy', () => {
+    const { el } = setup();
+    const link = el.querySelector<HTMLAnchorElement>('a[href="/privacy"]');
+    expect(link?.textContent).toContain(itJson.auth.privacyLink);
+  });
+
   it('confirms the password change with ?reset=1', () => {
     const { el } = setup({ reset: '1' });
     expect(el.textContent).toContain(itJson.auth.passwordResetDone);
