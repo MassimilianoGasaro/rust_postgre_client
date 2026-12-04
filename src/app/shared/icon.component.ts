@@ -16,7 +16,21 @@ export type IconName =
   | 'chevrons'
   | 'trash'
   | 'chevron-left'
-  | 'chevron-right';
+  | 'chevron-right'
+  | 'calendar'
+  | 'library'
+  | 'sport-running'
+  | 'sport-cycling'
+  | 'sport-swimming'
+  | 'sport-walking'
+  | 'sport-hiking'
+  | 'sport-strength'
+  | 'sport-other'
+  | 'grip'
+  | 'arrow-up'
+  | 'arrow-down'
+  | 'plus'
+  | 'check';
 
 /** Icone SVG in linea (tratto `currentColor`): sostituiscono il font Material Icons. */
 @Component({
@@ -112,6 +126,76 @@ export type IconName =
         @case ('chevrons') {
           <svg:path d="m7 15 5 5 5-5" />
           <svg:path d="m7 9 5-5 5 5" />
+        }
+        @case ('calendar') {
+          <svg:rect x="3" y="4" width="18" height="18" rx="2" />
+          <svg:path d="M16 2v4M8 2v4M3 10h18" />
+        }
+        @case ('library') {
+          <svg:path d="m16 6 4 14" />
+          <svg:path d="M12 6v14" />
+          <svg:path d="M8 8v12" />
+          <svg:path d="M4 4v16" />
+        }
+        @case ('sport-running') {
+          <svg:circle cx="14" cy="4" r="2" />
+          <svg:path d="m5 22 3.5-6.5L12 17l2 5" />
+          <svg:path d="m8.5 15.5 1-5 3.5-1.5 2.5 3 3.5 1" />
+          <svg:path d="m9.5 10.5-3 .5" />
+        }
+        @case ('sport-cycling') {
+          <svg:circle cx="5.5" cy="17.5" r="3.5" />
+          <svg:circle cx="18.5" cy="17.5" r="3.5" />
+          <svg:circle cx="15" cy="5" r="1" />
+          <svg:path d="M12 17.5V14l-3-3 4-3 2 3h2" />
+        }
+        @case ('sport-swimming') {
+          <svg:path d="M2 18c1.5 1.5 3 1.5 4.5 0s3-1.5 4.5 0 3 1.5 4.5 0 3-1.5 4.5 0" />
+          <svg:path d="M2 13c1.5 1.5 3 1.5 4.5 0s3-1.5 4.5 0 3 1.5 4.5 0 3-1.5 4.5 0" />
+          <svg:circle cx="16" cy="5" r="2" />
+          <svg:path d="m6 11 4-4 4 3 3 1" />
+        }
+        @case ('sport-walking') {
+          <svg:circle cx="13" cy="4" r="2" />
+          <svg:path d="m9 22 2-7-3-3 2-5 3 .5 2 3.5 3 1" />
+          <svg:path d="m13 15 1 3 1 4" />
+          <svg:path d="M6 12 4.5 9" />
+        }
+        @case ('sport-hiking') {
+          <svg:path d="m3 20 6-11 4 7 3-4 5 8z" />
+          <svg:circle cx="17" cy="5" r="2" />
+        }
+        @case ('sport-strength') {
+          <svg:path d="M6.5 6.5v11M17.5 6.5v11" />
+          <svg:path d="M3 9v6M21 9v6" />
+          <svg:path d="M6.5 12h11" />
+        }
+        @case ('sport-other') {
+          <svg:circle cx="12" cy="12" r="9" />
+          <svg:path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7" />
+          <svg:path d="M12 17h.01" />
+        }
+        @case ('grip') {
+          <svg:circle cx="9" cy="6" r="1" />
+          <svg:circle cx="15" cy="6" r="1" />
+          <svg:circle cx="9" cy="12" r="1" />
+          <svg:circle cx="15" cy="12" r="1" />
+          <svg:circle cx="9" cy="18" r="1" />
+          <svg:circle cx="15" cy="18" r="1" />
+        }
+        @case ('arrow-up') {
+          <svg:path d="M12 19V5" />
+          <svg:path d="m5 12 7-7 7 7" />
+        }
+        @case ('arrow-down') {
+          <svg:path d="M12 5v14" />
+          <svg:path d="m19 12-7 7-7-7" />
+        }
+        @case ('plus') {
+          <svg:path d="M12 5v14M5 12h14" />
+        }
+        @case ('check') {
+          <svg:path d="M20 6 9 17l-5-5" />
         }
       }
     </svg>

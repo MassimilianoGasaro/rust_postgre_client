@@ -6,11 +6,49 @@
     "dashboard": "Dashboard",
     "import": "Import",
     "myCoach": "My coach",
+    "calendar": "Calendar",
+    "library": "Library",
     "requests": "Requests",
     "athletes": "Athletes",
     "profile": "Profile",
     "pendingBadge": "{{count}} pending requests",
     "pendingBadgeOne": "1 pending request"
+  },
+  "calendar": {
+    "done": "Done",
+    "missed": "Missed",
+    "addWorkout": "Add workout",
+    "title": "Calendar",
+    "athlete": "Athlete",
+    "chooseAthlete": "Choose an athlete",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "today": "Today",
+    "loading": "Loading…",
+    "weekPlanned": "Planned",
+    "weekDone": "Done",
+    "noAthletes": "You have no linked athletes yet.",
+    "goToAthletes": "Go to athletes",
+    "invalidAthlete": "The athlete in the link is not valid. Choose one from the list.",
+    "rest": "Rest",
+    "previousDays": "Previous days",
+    "retry": "Retry"
+  },
+  "library": {
+    "title": "Library",
+    "new": "New template",
+    "loading": "Loading…",
+    "empty": "No saved templates. Create one with “New template”.",
+    "noResults": "No template matches your search.",
+    "search": "Search by name",
+    "sportFilter": "Filter by sport",
+    "allSports": "All sports",
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "copySuffix": "copy",
+    "deleteTitle": "Delete this template?",
+    "deleteMessage": "The template will be removed from the library. Workouts already planned are not affected."
   },
   "shell": {
     "menu": "Open menu",
@@ -341,11 +379,14 @@
     "athlete": {
       "loading": "Loading…",
       "back": "Back to athletes",
-      "title": "{{athlete}}'s dashboard"
+      "title": "{{athlete}}'s dashboard",
+      "calendar": "Calendar"
     }
   },
   "errors": {
     "ACCOUNT_DISABLED": "This account is disabled.",
+    "ACTIVITY_LINK_TAKEN": "This activity is already linked to another planned workout.",
+    "ACTIVITY_NOT_FOUND": "Activity not found.",
     "ARCHIVE_TOO_LARGE": "The archive is too large once extracted.",
     "ATHLETE_ACCESS_DENIED": "You don't have access to this athlete's data.",
     "BAD_REQUEST": "Invalid request.",
@@ -370,11 +411,128 @@
     "NOT_FOUND": "Resource not found.",
     "NO_FILES": "No file selected.",
     "PARSE_ERROR": "The file could not be read.",
+    "PLANNED_WORKOUT_NOT_FOUND": "Planned workout not found.",
     "ROLE_FORBIDDEN": "Your role can't perform this operation.",
     "UNAUTHORIZED": "Invalid session: please sign in again.",
     "UNSUPPORTED_FORMAT": "Unsupported file format.",
     "UPLOAD_TOO_LARGE": "The upload exceeds the maximum size.",
     "USERNAME_TAKEN": "This username is already taken.",
-    "VALIDATION_FAILED": "Some data is not valid. Check and try again."
+    "VALIDATION_FAILED": "Some data is not valid. Check and try again.",
+    "WORKOUT_TEMPLATE_NOT_FOUND": "Workout template not found."
+  },
+  "workouts": {
+    "fields": {
+      "sport": "Sport",
+      "name": "Name",
+      "description": "Description",
+      "descriptionCount": "{{count}}/{{max}}"
+    },
+    "editor": {
+      "steps": "Content",
+      "addStep": "Step",
+      "addRepeat": "Repeat block",
+      "addStepInBlock": "Step in block",
+      "repeat": "Repeat",
+      "times": "times",
+      "removeStep": "Delete step",
+      "removeBlock": "Delete block",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "drag": "Drag to reorder",
+      "empty": "No steps: add one."
+    },
+    "step": {
+      "type": {
+        "label": "Type",
+        "warmup": "Warm-up",
+        "active": "Active",
+        "recovery": "Recovery",
+        "cooldown": "Cool-down"
+      },
+      "duration": {
+        "label": "Duration",
+        "time": "Time",
+        "distance": "Distance",
+        "lap_button": "Lap button",
+        "timeHint": "h:mm:ss",
+        "distanceUnit": "Distance unit"
+      },
+      "target": {
+        "label": "Target",
+        "none": "None",
+        "pace": "Pace",
+        "heart_rate": "Heart rate",
+        "power": "Power",
+        "cadence": "Cadence"
+      },
+      "min": "Min",
+      "max": "Max",
+      "unit": {
+        "pace_km": "min/km",
+        "pace_100m": "min/100 m",
+        "heart_rate": "bpm",
+        "power": "W",
+        "spm": "spm",
+        "rpm": "rpm"
+      }
+    },
+    "totals": {
+      "title": "Totals",
+      "duration": "Total duration",
+      "distance": "Total distance (km)",
+      "computed": "computed",
+      "manual": "manual",
+      "useComputed": "Use computed"
+    },
+    "errors": {
+      "sportRequired": "Choose a sport.",
+      "nameRequired": "The name is required.",
+      "nameTooLong": "The name can have at most 100 characters.",
+      "descriptionTooLong": "The description can have at most 300 characters.",
+      "tooManyElements": "At most 50 elements.",
+      "repeatTimes": "Repeats must be between 2 and 99.",
+      "repeatSteps": "A repeat block must have 1 to 20 steps.",
+      "stepValue": "Durations, distances and targets must be greater than zero.",
+      "manualTotal": "Manual totals must be greater than zero.",
+      "invalidClock": "Invalid format: use mm:ss or h:mm:ss.",
+      "invalidNumber": "Enter a number greater than zero.",
+      "invalidInteger": "Enter a whole number greater than zero.",
+      "invalidRepeat": "Enter a whole number from 2 to 99."
+    },
+    "dialog": {
+      "titleNewPlanned": "New workout",
+      "titleEditPlanned": "Edit workout",
+      "titleNewTemplate": "New template",
+      "titleEditTemplate": "Edit template",
+      "loading": "Loading…",
+      "date": "Date",
+      "source": "Workout source",
+      "tabScratch": "From scratch",
+      "tabLibrary": "From library",
+      "search": "Search by name",
+      "libraryEmpty": "The library is empty.",
+      "noResults": "No template matches the search.",
+      "save": "Save",
+      "delete": "Delete",
+      "saveToLibrary": "Also save to library",
+      "savedToLibrary": "Saved to library",
+      "discardTitle": "Discard changes?",
+      "discardMessage": "Unsaved changes will be lost.",
+      "discardConfirm": "Discard",
+      "deleteTitle": "Delete the workout?",
+      "deletePlanned": "The planned workout will be deleted.",
+      "deleteTemplate": "The template will be removed from the library.",
+      "activity": {
+        "title": "Completed activity",
+        "none": "No activity linked.",
+        "unlink": "Unlink",
+        "change": "Change",
+        "link": "Link",
+        "choose": "Activities of the day"
+      },
+      "errors": {
+        "date": "Enter a valid date."
+      }
+    }
   }
 }

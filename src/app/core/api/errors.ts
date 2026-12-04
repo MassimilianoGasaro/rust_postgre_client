@@ -6,6 +6,8 @@ import { HttpErrorResponse } from '@angular/common/http';
  */
 export const KNOWN_ERROR_CODES: ReadonlySet<string> = new Set([
   'ACCOUNT_DISABLED',
+  'ACTIVITY_LINK_TAKEN',
+  'ACTIVITY_NOT_FOUND',
   'ARCHIVE_TOO_LARGE',
   'ATHLETE_ACCESS_DENIED',
   'BAD_REQUEST',
@@ -29,12 +31,14 @@ export const KNOWN_ERROR_CODES: ReadonlySet<string> = new Set([
   'NOT_FOUND',
   'NO_FILES',
   'PARSE_ERROR',
+  'PLANNED_WORKOUT_NOT_FOUND',
   'ROLE_FORBIDDEN',
   'UNAUTHORIZED',
   'UNSUPPORTED_FORMAT',
   'UPLOAD_TOO_LARGE',
   'USERNAME_TAKEN',
   'VALIDATION_FAILED',
+  'WORKOUT_TEMPLATE_NOT_FOUND',
 ]);
 
 /** Chiave Transloco per un codice d'errore: `errors.<code>` se noto, altrimenti `errors.GENERIC`. */

@@ -106,6 +106,32 @@ describe('routes', () => {
     expect(await go('/dashboard')).toBe('/dashboard');
   });
 
+  it('lets both an athlete and a coach open /library', async () => {
+    const athlete = await setup('athlete');
+    expect(await athlete('/library')).toBe('/library');
+    TestBed.resetTestingModule();
+    const coach = await setup('coach');
+    expect(await coach('/library')).toBe('/library');
+  });
+
+  it('lets both an athlete and a coach open /calendar', async () => {
+    const athlete = await setup('athlete');
+    expect(await athlete('/calendar')).toBe('/calendar');
+    TestBed.resetTestingModule();
+    const coach = await setup('coach');
+    expect(await coach('/calendar?athlete=3')).toBe('/calendar?athlete=3');
+  });
+
+  it('keeps anonymous users out of /calendar', async () => {
+    const go = await setup(null);
+    expect(await go('/calendar')).toBe('/login');
+  });
+
+  it('keeps anonymous users out of /library', async () => {
+    const go = await setup(null);
+    expect(await go('/library')).toBe('/login');
+  });
+
   it('lets a coach open /profile', async () => {
     const go = await setup('coach');
     expect(await go('/profile')).toBe('/profile');
