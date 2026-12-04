@@ -35,6 +35,12 @@ describe('UserApi', () => {
     expect(req.request.method).toBe('DELETE');
     expect(req.request.body).toEqual({ current_password: 'pw' });
   });
+
+  it('setHrConsent() PUTs the consent to /api/users/me/hr-consent', () => {
+    TestBed.inject(UserApi).setHrConsent(false).subscribe();
+    const req = ctrl.expectOne({ method: 'PUT', url: '/api/users/me/hr-consent' });
+    expect(req.request.body).toEqual({ consent: false });
+  });
 });
 
 describe('CoachLinkApi', () => {

@@ -45,6 +45,8 @@ const me = (maxHr: number | null, restingHr: number | null): Me => ({
     ftp_watts: null,
     threshold_pace_s_per_km: null,
   },
+  hr_consent: true,
+  privacy_policy_version: '2026-12-04',
 });
 
 const fakeChart = {

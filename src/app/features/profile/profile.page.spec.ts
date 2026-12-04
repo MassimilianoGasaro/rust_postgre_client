@@ -27,6 +27,8 @@ const me = (role: Role = 'athlete', profile: Partial<Me['profile']> = {}): Me =>
     threshold_pace_s_per_km: 270,
     ...profile,
   },
+  hr_consent: true,
+  privacy_policy_version: '2026-12-04',
 });
 
 async function setup(role: Role = 'athlete', profile: Partial<Me['profile']> = {}) {

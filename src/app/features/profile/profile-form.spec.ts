@@ -26,6 +26,8 @@ const me = (overrides: Partial<Me['profile']> = {}): Me => ({
     threshold_pace_s_per_km: 270,
     ...overrides,
   },
+  hr_consent: true,
+  privacy_policy_version: '2026-12-04',
 });
 
 describe('pace conversion', () => {
