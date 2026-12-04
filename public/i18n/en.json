@@ -316,6 +316,16 @@
     "save": "Save",
     "saving": "Saving…",
     "saved": "Profile saved.",
+    "privacy": {
+      "title": "Privacy",
+      "hrConsent": "I consent to the processing of my heart rate data (from imported activities and from my profile) for training statistics.",
+      "policyLink": "Read the privacy policy",
+      "revoke": {
+        "title": "Withdraw consent?",
+        "message": "The average and maximum heart rate of all activities, the maximum and resting heart rate in your profile and the original activity files will be permanently deleted.",
+        "confirm": "Withdraw and delete"
+      }
+    },
     "errors": {
       "email": "Enter a valid email address.",
       "username": "3-50 characters: letters, digits, _ . -",

@@ -316,6 +316,16 @@
     "save": "Salva",
     "saving": "Salvataggio in corso…",
     "saved": "Profilo salvato.",
+    "privacy": {
+      "title": "Privacy",
+      "hrConsent": "Acconsento al trattamento dei dati sulla mia frequenza cardiaca (dalle attività importate e dal profilo) per le statistiche di allenamento.",
+      "policyLink": "Leggi l'informativa privacy",
+      "revoke": {
+        "title": "Revocare il consenso?",
+        "message": "Verranno cancellati definitivamente la frequenza cardiaca media e massima di tutte le attività, la FC massima e a riposo del profilo e i file originali delle attività.",
+        "confirm": "Revoca e cancella"
+      }
+    },
     "errors": {
       "email": "Inserisci un indirizzo email valido.",
       "username": "3-50 caratteri: lettere, cifre, _ . -",
