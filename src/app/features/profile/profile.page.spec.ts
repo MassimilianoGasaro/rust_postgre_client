@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { ProfilePage } from './profile.page';
 import { AuthService } from '../../core/auth/auth.service';
@@ -9,7 +10,11 @@ import { Me, Role } from '../../core/api/models';
 import { translocoTesting } from '../../testing';
 import itJson from '../../../../public/i18n/it.json';
 
-const me = (role: Role = 'athlete', profile: Partial<Me['profile']> = {}): Me => ({
+const me = (
+  role: Role = 'athlete',
+  profile: Partial<Me['profile']> = {},
+  hrConsent = true,
+): Me => ({
   id: 1,
   email: 'a@b.it',
   username: 'mario',
@@ -27,9 +32,15 @@ const me = (role: Role = 'athlete', profile: Partial<Me['profile']> = {}): Me =>
     threshold_pace_s_per_km: 270,
     ...profile,
   },
+  hr_consent: hrConsent,
+  privacy_policy_version: '2026-12-04',
 });
 
-async function setup(role: Role = 'athlete', profile: Partial<Me['profile']> = {}) {
+async function setup(
+  role: Role = 'athlete',
+  profile: Partial<Me['profile']> = {},
+  hrConsent = true,
+) {
   const auth = {
     role: signal<Role>(role),
     isLoggedIn: () => true,
@@ -41,13 +52,14 @@ async function setup(role: Role = 'athlete', profile: Partial<Me['profile']> = {
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
+      provideRouter([]),
       { provide: AuthService, useValue: auth },
     ],
   });
   const ctrl = TestBed.inject(HttpTestingController);
   const fixture = TestBed.createComponent(ProfilePage);
   fixture.detectChanges();
-  const loaded = me(role, profile);
+  const loaded = me(role, profile, hrConsent);
   ctrl.expectOne({ method: 'GET', url: '/api/users/me' }).flush(loaded);
   fixture.detectChanges();
   await fixture.whenStable();
@@ -199,6 +211,150 @@ describe('ProfilePage', () => {
     }
     expect(q('email', ctx.el)).not.toBeNull();
     expect(q('timezone', ctx.el)).not.toBeNull();
+  });
+
+  describe('privacy', () => {
+    const toggle = (ctx: Ctx) => q<HTMLInputElement>('hr-consent-toggle', ctx.el)!;
+    const consentReq = (ctx: Ctx) =>
+      ctx.ctrl.expectOne({ method: 'PUT', url: '/api/users/me/hr-consent' });
+
+    const flip = (ctx: Ctx, checked: boolean) => {
+      toggle(ctx).checked = checked;
+      toggle(ctx).dispatchEvent(new Event('change'));
+      ctx.fixture.detectChanges();
+    };
+
+    const pressConfirm = async (ctx: Ctx, testId: 'confirm-ok' | 'confirm-cancel') => {
+      ctx.fixture.detectChanges();
+      await ctx.fixture.whenStable();
+      q<HTMLButtonElement>(testId, ctx.el)!.click();
+      ctx.fixture.detectChanges();
+      await ctx.fixture.whenStable();
+    };
+
+    it('shows the toggle reflecting the stored consent and a link to the policy', async () => {
+      const on = await setup();
+      expect(toggle(on).checked).toBe(true);
+      expect(q('privacy-link', on.el)!.getAttribute('href')).toBe('/privacy');
+      TestBed.resetTestingModule();
+      const off = await setup('athlete', {}, false);
+      expect(toggle(off).checked).toBe(false);
+    });
+
+    it('hides heart-rate fields without consent', async () => {
+      const ctx = await setup('athlete', {}, false);
+      expect(q('max-hr', ctx.el)).toBeNull();
+      expect(q('resting-hr', ctx.el)).toBeNull();
+      expect(q('weight', ctx.el)).not.toBeNull();
+      expect(q('ftp', ctx.el)).not.toBeNull();
+    });
+
+    it('granting consent PUTs true and shows the heart-rate fields', async () => {
+      const ctx = await setup('athlete', {}, false);
+      flip(ctx, true);
+      const req = consentReq(ctx);
+      expect(req.request.body).toEqual({ consent: true });
+      req.flush({ ...ctx.loaded, hr_consent: true });
+      ctx.fixture.detectChanges();
+      expect(q('max-hr', ctx.el)).not.toBeNull();
+      expect(q('resting-hr', ctx.el)).not.toBeNull();
+      expect(toggle(ctx).checked).toBe(true);
+    });
+
+    it('cancelling the revoke sends nothing and keeps the toggle checked', async () => {
+      const ctx = await setup();
+      flip(ctx, false);
+      await pressConfirm(ctx, 'confirm-cancel');
+      ctx.ctrl.expectNone({ method: 'PUT', url: '/api/users/me/hr-consent' });
+      expect(toggle(ctx).checked).toBe(true);
+      expect(q('max-hr', ctx.el)).not.toBeNull();
+    });
+
+    it('confirming the revoke PUTs false and hides the heart-rate fields', async () => {
+      const ctx = await setup();
+      flip(ctx, false);
+      await pressConfirm(ctx, 'confirm-ok');
+      const req = await vi.waitFor(() => consentReq(ctx));
+      expect(req.request.body).toEqual({ consent: false });
+      req.flush({
+        ...ctx.loaded,
+        hr_consent: false,
+        profile: { ...ctx.loaded.profile, max_hr: null, resting_hr: null },
+      });
+      ctx.fixture.detectChanges();
+      expect(q('max-hr', ctx.el)).toBeNull();
+      expect(q('resting-hr', ctx.el)).toBeNull();
+      expect(toggle(ctx).checked).toBe(false);
+    });
+
+    it('shows an error and restores the toggle when the consent change fails', async () => {
+      const ctx = await setup('athlete', {}, false);
+      flip(ctx, true);
+      consentReq(ctx).flush(
+        { error: 'x', code: 'INTERNAL', status: 500 },
+        { status: 500, statusText: 'Err' },
+      );
+      ctx.fixture.detectChanges();
+      expect(q('consent-error', ctx.el)!.textContent).toContain(itJson.errors.INTERNAL);
+      expect(toggle(ctx).checked).toBe(false);
+      expect(q('max-hr', ctx.el)).toBeNull();
+    });
+
+    it('coaches also see the privacy section', async () => {
+      const ctx = await setup('coach');
+      expect(toggle(ctx)).not.toBeNull();
+      expect(toggle(ctx).checked).toBe(true);
+    });
+
+    it('shows the already-imported hint only without consent', async () => {
+      const off = await setup('athlete', {}, false);
+      expect(q('hr-consent-hint', off.el)!.textContent).toContain(
+        itJson.profile.privacy.hrConsentHint,
+      );
+      TestBed.resetTestingModule();
+      const on = await setup();
+      expect(q('hr-consent-hint', on.el)).toBeNull();
+    });
+
+    it('disables the toggle while a save is in flight', async () => {
+      const ctx = await setup();
+      expect(toggle(ctx).disabled).toBe(false);
+      type(ctx, 'weight', '72');
+      submit(ctx);
+      expect(toggle(ctx).disabled).toBe(true);
+      patchReq(ctx).flush({ ...ctx.loaded, profile: { ...ctx.loaded.profile, weight_kg: 72 } });
+      ctx.fixture.detectChanges();
+      expect(toggle(ctx).disabled).toBe(false);
+    });
+
+    it('ignores a consent change made during a save and restores the toggle', async () => {
+      const ctx = await setup('athlete', {}, false);
+      type(ctx, 'weight', '72');
+      submit(ctx);
+      flip(ctx, true);
+      ctx.ctrl.expectNone({ method: 'PUT', url: '/api/users/me/hr-consent' });
+      expect(toggle(ctx).checked).toBe(false);
+      patchReq(ctx).flush(ctx.loaded);
+    });
+
+    it('disables Save while a consent request is in flight', async () => {
+      const ctx = await setup('athlete', {}, false);
+      type(ctx, 'weight', '72');
+      expect(save(ctx).disabled).toBe(false);
+      flip(ctx, true);
+      const req = consentReq(ctx);
+      expect(save(ctx).disabled).toBe(true);
+      submit(ctx);
+      ctx.ctrl.expectNone({ method: 'PATCH', url: '/api/users/me' });
+      req.flush({ ...ctx.loaded, hr_consent: true });
+    });
+
+    it('does not send heart rate in the PATCH without consent', async () => {
+      const ctx = await setup('athlete', {}, false);
+      type(ctx, 'weight', '72');
+      submit(ctx);
+      expect(patchReq(ctx).request.body).toEqual({ weight_kg: 72 });
+    });
   });
 
   describe('timezone', () => {

@@ -11,6 +11,7 @@
     "requests": "Requests",
     "athletes": "Athletes",
     "profile": "Profile",
+    "privacy": "Privacy policy",
     "pendingBadge": "{{count}} pending requests",
     "pendingBadgeOne": "1 pending request"
   },
@@ -120,6 +121,11 @@
     "password": "Password",
     "usernameHint": "3-50 characters: letters, digits, _ . -",
     "passwordHint": "At least 8 characters",
+    "serviceConsentBefore": "I am at least 14 years old, I have read the ",
+    "serviceConsentLink": "privacy policy",
+    "serviceConsentAfter": " and I consent to the processing of my data to use VO2maxxy.",
+    "hrConsent": "I consent to the processing of my heart rate data (from imported activities and from my profile) for training statistics. I can withdraw my consent at any time from my profile.",
+    "serviceConsentRequired": "To sign up, consent to the processing of your data is required.",
     "role": "I am a",
     "roleAthlete": "Athlete",
     "roleCoach": "Coach",
@@ -145,7 +151,8 @@
     "registerSubtitle": "All your training in one place",
     "emailPlaceholder": "name@example.com",
     "show": "Show",
-    "hide": "Hide"
+    "hide": "Hide",
+    "privacyLink": "Privacy policy"
   },
   "common": {
     "cancel": "Cancel",
@@ -214,6 +221,8 @@
       "scope": "Analysing: {{sport}} (activities of at least 15 minutes with HR)",
       "unsupported": "Fitness charts are available for running, walking, hiking and cycling.",
       "empty": "At least 2 activities with heart rate and speed are needed in the selected period.",
+      "noConsent": "Fitness metrics use heart rate, which you are not sharing.",
+      "noConsentLink": "Give consent in your profile",
       "band": {
         "label": "HR band",
         "min": "Min bpm",
@@ -309,6 +318,17 @@
     "save": "Save",
     "saving": "Saving…",
     "saved": "Profile saved.",
+    "privacy": {
+      "title": "Privacy",
+      "hrConsent": "I consent to the processing of my heart rate data (from imported activities and from my profile) for training statistics.",
+      "hrConsentHint": "Activities already imported stay without heart rate.",
+      "policyLink": "Read the privacy policy",
+      "revoke": {
+        "title": "Withdraw consent?",
+        "message": "The average and maximum heart rate of all activities, the maximum and resting heart rate in your profile and the original activity files will be permanently deleted.",
+        "confirm": "Withdraw and delete"
+      }
+    },
     "errors": {
       "email": "Enter a valid email address.",
       "username": "3-50 characters: letters, digits, _ . -",
@@ -399,6 +419,7 @@
     "FILE_TOO_LARGE": "The file is too large.",
     "FORBIDDEN": "You don't have permission to do this.",
     "GENERIC": "Something went wrong. Please try again.",
+    "HR_CONSENT_REQUIRED": "Saving heart rate requires your consent, which you can give in the Privacy section.",
     "IMPORT_INTERRUPTED": "Import interrupted: please upload the file again.",
     "IMPORT_IN_PROGRESS": "An import is already in progress: wait for it to finish.",
     "INTERNAL": "Internal server error. Please try again later.",
@@ -412,6 +433,7 @@
     "NO_FILES": "No file selected.",
     "PARSE_ERROR": "The file could not be read.",
     "PLANNED_WORKOUT_NOT_FOUND": "Planned workout not found.",
+    "PRIVACY_POLICY_OUTDATED": "The privacy policy has been updated: reload the page and read it again before signing up.",
     "ROLE_FORBIDDEN": "Your role can't perform this operation.",
     "UNAUTHORIZED": "Invalid session: please sign in again.",
     "UNSUPPORTED_FORMAT": "Unsupported file format.",
@@ -533,6 +555,72 @@
       "errors": {
         "date": "Enter a valid date."
       }
+    }
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "version": "Version of {{date}}",
+    "back": "Back",
+    "s1": {
+      "title": "Data controller and contact",
+      "body1": "The data controller is Massimiliano Gasaro, acting as a private individual.",
+      "body2": "For any question or request about your data, write to:"
+    },
+    "s2": {
+      "title": "What data we process",
+      "body1": "To let you use VO2maxxy we process this data.",
+      "body2": "Account: email, username, role and password (which we store only in encrypted form).",
+      "body3": "Profile: language, time zone, date of birth, sex, weight, FTP and threshold pace.",
+      "body4": "Imported activities, with the original file and the GPS track.",
+      "body5": "Heart rate: only if you give your consent.",
+      "body6": "Planned workouts and workout templates.",
+      "body7": "Links with your coach."
+    },
+    "s3": {
+      "title": "Why we process it",
+      "body1": "We use your data to provide the service: activity archive, statistics, calendar and sharing with the coach the athlete chooses."
+    },
+    "s4": {
+      "title": "Legal basis",
+      "body1": "To provide the service: the contract with you (art. 6.1.b GDPR).",
+      "body2": "For heart rate: your explicit consent (art. 9.2.a GDPR). Consent is optional."
+    },
+    "s5": {
+      "title": "Who sees your data",
+      "body1": "Your data is visible to you.",
+      "body2": "It is also visible to the coach you linked, for as long as the link is active.",
+      "body3": "No other user sees it."
+    },
+    "s6": {
+      "title": "The providers we use",
+      "body1": "We rely on these providers, who process data on behalf of the controller:",
+      "body2": "Render: the API servers (in Frankfurt).",
+      "body3": "Neon: the database.",
+      "body4": "Cloudflare: publishing the website."
+    },
+    "s7": {
+      "title": "How long we keep it",
+      "body1": "We keep your data for as long as your account exists.",
+      "body2": "If you delete an activity or your account, we delete the related data and files.",
+      "body3": "The providers' backups may keep them for a limited time."
+    },
+    "s8": {
+      "title": "Your rights",
+      "body1": "You have these rights over your data:",
+      "body2": "access, rectification, restriction and objection to processing;",
+      "body3": "erasure, also from your profile;",
+      "body4": "portability, by writing to the email address above;",
+      "body5": "withdrawal of your heart rate consent, from your profile: it does not affect processing already carried out;",
+      "body6": "a complaint to the Italian data protection authority (Garante), on its website:"
+    },
+    "s9": {
+      "title": "Cookies and browser storage",
+      "body1": "We store only the access token and your chosen language in your browser. They are technical tools.",
+      "body2": "We use no profiling cookies and no third-party analytics."
+    },
+    "s10": {
+      "title": "Minimum age",
+      "body1": "You must be at least 14 years old to use VO2maxxy."
     }
   }
 }

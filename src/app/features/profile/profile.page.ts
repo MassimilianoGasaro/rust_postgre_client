@@ -15,6 +15,7 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { merge } from 'rxjs';
 import { errorKey } from '../../core/api/errors';
@@ -24,6 +25,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { MIN_DATE, parseIsoDate, toIsoDate } from '../../core/time/dates';
 import { TODAY } from '../../core/time/today';
+import { ConfirmModalComponent } from '../../shared/confirm-modal.component';
 import { IconComponent } from '../../shared/icon.component';
 import { PasswordToggleComponent } from '../../shared/password-toggle.component';
 import { DeleteAccountDialogComponent } from './delete-account-dialog.component';
@@ -45,6 +47,8 @@ const paceValidator = (c: AbstractControl): ValidationErrors | null =>
     IconComponent,
     PasswordToggleComponent,
     DeleteAccountDialogComponent,
+    ConfirmModalComponent,
+    RouterLink,
     TranslocoPipe,
   ],
   host: { class: 'ui-page' },
@@ -92,6 +96,12 @@ const paceValidator = (c: AbstractControl): ValidationErrors | null =>
       margin: 0;
       font-size: 13px;
       color: #4ade80;
+    }
+    .policy {
+      margin: 8px 0 0;
+    }
+    .ui-panel .ui-alert {
+      margin: 10px 0 0;
     }
     .danger {
       display: flex;
@@ -290,7 +300,7 @@ const paceValidator = (c: AbstractControl): ValidationErrors | null =>
                   </select>
                 </div>
               </div>
-              @for (f of numberFields; track f.control) {
+              @for (f of visibleNumberFields(); track f.control) {
                 <div class="ui-form-row">
                   <label class="ui-label" [for]="'profile-' + f.testId">{{
                     f.label | transloco
@@ -349,12 +359,41 @@ const paceValidator = (c: AbstractControl): ValidationErrors | null =>
             class="ui-btn"
             type="submit"
             data-testid="save"
-            [disabled]="!canSave() || saving()"
+            [disabled]="!canSave() || saving() || consentBusy()"
           >
             {{ (saving() ? 'profile.saving' : 'profile.save') | transloco }}
           </button>
         </div>
       </form>
+
+      <section class="ui-panel" data-testid="privacy-section">
+        <h2 class="ui-h2 head">{{ 'profile.privacy.title' | transloco }}</h2>
+        <label class="ui-check">
+          <input
+            type="checkbox"
+            data-testid="hr-consent-toggle"
+            [checked]="hrConsent()"
+            [disabled]="consentBusy() || saving()"
+            (change)="changeHrConsent($event)"
+          />
+          <span>{{ 'profile.privacy.hrConsent' | transloco }}</span>
+        </label>
+        @if (!hrConsent()) {
+          <p class="ui-hint" data-testid="hr-consent-hint">
+            {{ 'profile.privacy.hrConsentHint' | transloco }}
+          </p>
+        }
+        @if (consentError()) {
+          <p class="ui-alert ui-alert--error" role="alert" data-testid="consent-error">
+            {{ consentError()! | transloco }}
+          </p>
+        }
+        <p class="ui-muted policy">
+          <a class="ui-link" routerLink="/privacy" data-testid="privacy-link">{{
+            'profile.privacy.policyLink' | transloco
+          }}</a>
+        </p>
+      </section>
 
       <section class="ui-panel danger">
         <div>
@@ -372,6 +411,12 @@ const paceValidator = (c: AbstractControl): ValidationErrors | null =>
       </section>
 
       <app-delete-account-dialog />
+      <app-confirm-modal
+        #revokeConfirm
+        title="profile.privacy.revoke.title"
+        message="profile.privacy.revoke.message"
+        confirm="profile.privacy.revoke.confirm"
+      />
     }
   `,
 })
@@ -380,6 +425,7 @@ export class ProfilePage {
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
   private readonly deleteDialog = viewChild(DeleteAccountDialogComponent);
+  private readonly revokeModal = viewChild(ConfirmModalComponent);
 
   /** La data di nascita non può essere nel futuro né anteriore al 1900 (ISO, per il campo nativo). */
   protected readonly minDate = toIsoDate(MIN_DATE);
@@ -424,6 +470,18 @@ export class ProfilePage {
   protected readonly saved = signal(false);
 
   protected readonly isAthlete = computed(() => this.auth.role() === 'athlete');
+
+  /** Consenso al trattamento della frequenza cardiaca (stato lato server). */
+  protected readonly hrConsent = computed(() => this.me()?.hr_consent ?? false);
+  protected readonly consentBusy = signal(false);
+  protected readonly consentError = signal<string | null>(null);
+
+  /** Senza consenso i campi di frequenza cardiaca non compaiono. */
+  protected readonly visibleNumberFields = computed(() =>
+    this.hrConsent()
+      ? this.numberFields
+      : this.numberFields.filter((f) => f.control !== 'maxHr' && f.control !== 'restingHr'),
+  );
 
   private readonly timezones = signal<string[]>(timezoneOptions());
 
@@ -471,7 +529,9 @@ export class ProfilePage {
   private readonly patch = computed<UpdateMeRequest>(() => {
     this.formTick();
     const me = this.me();
-    return me === null ? {} : buildPatch(me, this.form.getRawValue(), this.isAthlete());
+    return me === null
+      ? {}
+      : buildPatch(me, this.form.getRawValue(), this.isAthlete(), me.hr_consent);
   });
 
   /** Per cambiare email o password il backend chiede la password attuale. */
@@ -523,7 +583,7 @@ export class ProfilePage {
   }
 
   protected save(): void {
-    if (!this.canSave() || this.saving()) return;
+    if (!this.canSave() || this.saving() || this.consentBusy()) return;
     const patch = this.patch();
     this.saving.set(true);
     this.saveError.set(null);
@@ -556,6 +616,41 @@ export class ProfilePage {
     const dialog = this.deleteDialog();
     // account eliminato: la sessione non vale più, il logout porta a /login
     if (dialog && (await dialog.open())) this.auth.logout();
+  }
+
+  /**
+   * Dare il consenso è immediato; revocarlo chiede conferma perché cancella i dati. La casella è
+   * fuori dal form: in caso di annullamento o errore si riporta allo stato del server.
+   */
+  protected async changeHrConsent(event: Event): Promise<void> {
+    const box = event.target as HTMLInputElement;
+    const consent = box.checked;
+    // il salvataggio del profilo e il cambio di consenso non si sovrappongono
+    if (this.saving()) {
+      box.checked = !consent;
+      return;
+    }
+    this.consentError.set(null);
+    if (!consent && !(await this.revokeModal()?.ask())) {
+      box.checked = true;
+      return;
+    }
+    if (this.saving()) {
+      box.checked = !consent;
+      return;
+    }
+    this.consentBusy.set(true);
+    this.userApi.setHrConsent(consent).subscribe({
+      next: (updated) => {
+        this.consentBusy.set(false);
+        this.load(updated);
+      },
+      error: (err: unknown) => {
+        this.consentBusy.set(false);
+        box.checked = !consent;
+        this.consentError.set(errorKey(err));
+      },
+    });
   }
 
   /** Imposta il profilo caricato come nuovo riferimento e riallinea il form. */

@@ -19,6 +19,12 @@ export interface RegisterRequest {
   username: string;
   password: string;
   role: Role;
+  /** Consenso al trattamento necessario al servizio (obbligatorio) */
+  service_consent: boolean;
+  /** Consenso al trattamento della frequenza cardiaca (facoltativo) */
+  hr_consent: boolean;
+  /** Versione dell'informativa privacy letta */
+  privacy_policy_version: string;
 }
 
 export interface Profile {
@@ -41,6 +47,8 @@ export interface Me {
   role: Role;
   created_at: string;
   profile: Profile;
+  hr_consent: boolean;
+  privacy_policy_version: string | null;
 }
 
 /** Corpo di PATCH /api/users/me: campo assente = invariato, `null` = azzera (solo campi nullable). */

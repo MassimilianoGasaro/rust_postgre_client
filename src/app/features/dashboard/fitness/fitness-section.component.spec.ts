@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { provideEchartsCore } from 'ngx-echarts';
 import { Activity, Me } from '../../../core/api/models';
 import { translocoTesting } from '../../../testing';
@@ -28,7 +29,7 @@ const activity = (id: number, day: string, over: Partial<Activity> = {}): Activi
   ...over,
 });
 
-const me = (maxHr: number | null, restingHr: number | null): Me => ({
+const me = (maxHr: number | null, restingHr: number | null, hrConsent = true): Me => ({
   id: 1,
   email: 'a@example.com',
   username: 'a',
@@ -45,6 +46,8 @@ const me = (maxHr: number | null, restingHr: number | null): Me => ({
     ftp_watts: null,
     threshold_pace_s_per_km: null,
   },
+  hr_consent: hrConsent,
+  privacy_policy_version: '2026-12-04',
 });
 
 const fakeChart = {
@@ -69,6 +72,7 @@ function setup(options: Options = {}) {
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
+      provideRouter([]),
       provideEchartsCore({ echarts: { init: () => fakeChart } }),
     ],
   });
@@ -201,5 +205,43 @@ describe('FitnessSectionComponent', () => {
     await settle();
     expect(q('fitness-error')).not.toBeNull();
     ctrl.verify();
+  });
+
+  it('invites to give consent when the own profile has no heart-rate consent', async () => {
+    const { ctrl, q, settle, activitiesReq } = setup();
+    ctrl.expectOne('/api/users/me').flush(me(null, null, false));
+    activitiesReq().flush({ items: [], total: 0, page: 1, per_page: 100 });
+    await settle();
+    const invite = q('fitness-no-consent');
+    expect(invite).not.toBeNull();
+    expect(invite!.querySelector('a')!.getAttribute('href')).toBe('/profile');
+    expect(q('fitness-empty')).toBeNull();
+  });
+
+  it('shows the usual empty state with consent but too few points', async () => {
+    const { ctrl, q, settle, activitiesReq } = setup();
+    ctrl.expectOne('/api/users/me').flush(me(null, null, true));
+    activitiesReq().flush({ items: [], total: 0, page: 1, per_page: 100 });
+    await settle();
+    expect(q('fitness-empty')).not.toBeNull();
+    expect(q('fitness-no-consent')).toBeNull();
+  });
+
+  it('does not invite when the profile cannot be loaded', async () => {
+    const { ctrl, q, settle, activitiesReq } = setup();
+    ctrl.expectOne('/api/users/me').flush({ code: 'INTERNAL' }, { status: 500, statusText: 'x' });
+    activitiesReq().flush({ items: [], total: 0, page: 1, per_page: 100 });
+    await settle();
+    expect(q('fitness-empty')).not.toBeNull();
+    expect(q('fitness-no-consent')).toBeNull();
+  });
+
+  it('coach view never shows the consent invite', async () => {
+    const { ctrl, q, settle, activitiesReq } = setup({ athleteId: 42 });
+    ctrl.expectNone('/api/users/me');
+    activitiesReq().flush({ items: [], total: 0, page: 1, per_page: 100 });
+    await settle();
+    expect(q('fitness-empty')).not.toBeNull();
+    expect(q('fitness-no-consent')).toBeNull();
   });
 });

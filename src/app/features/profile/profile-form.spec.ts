@@ -26,6 +26,8 @@ const me = (overrides: Partial<Me['profile']> = {}): Me => ({
     threshold_pace_s_per_km: 270,
     ...overrides,
   },
+  hr_consent: true,
+  privacy_policy_version: '2026-12-04',
 });
 
 describe('pace conversion', () => {
@@ -91,17 +93,17 @@ describe('buildPatch', () => {
   it('a stored pace of 6000 s or more keeps the round trip', () => {
     expect(secondsToPace(6000)).toBe('100:00');
     const m = me({ threshold_pace_s_per_km: 6000 });
-    expect(buildPatch(m, base(m), true)).toEqual({});
+    expect(buildPatch(m, base(m), true, true)).toEqual({});
   });
 
   it('is empty when nothing changed', () => {
     const m = me();
-    expect(buildPatch(m, base(m), true)).toEqual({});
+    expect(buildPatch(m, base(m), true, true)).toEqual({});
   });
 
   it('sends only the changed fields', () => {
     const m = me();
-    const patch = buildPatch(m, { ...base(m), username: 'luigi', maxHr: 185 }, true);
+    const patch = buildPatch(m, { ...base(m), username: 'luigi', maxHr: 185 }, true, true);
     expect(patch).toEqual({ username: 'luigi', max_hr: 185 });
   });
 
@@ -120,6 +122,7 @@ describe('buildPatch', () => {
         birthDate: '',
       },
       true,
+      true,
     );
     expect(patch).toEqual({
       weight_kg: null,
@@ -134,50 +137,67 @@ describe('buildPatch', () => {
 
   it('converts pace 4:30 to 270 seconds', () => {
     const m = me({ threshold_pace_s_per_km: null });
-    expect(buildPatch(m, { ...base(m), thresholdPace: '4:30' }, true)).toEqual({
+    expect(buildPatch(m, { ...base(m), thresholdPace: '4:30' }, true, true)).toEqual({
       threshold_pace_s_per_km: 270,
     });
   });
 
   it('rounds weight to one decimal', () => {
     const m = me();
-    expect(buildPatch(m, { ...base(m), weightKg: 71.26 }, true)).toEqual({ weight_kg: 71.3 });
+    expect(buildPatch(m, { ...base(m), weightKg: 71.26 }, true, true)).toEqual({ weight_kg: 71.3 });
   });
 
   it('does not round an untouched weight stored with more decimals', () => {
     const m = me({ weight_kg: 70.55 });
-    expect(buildPatch(m, base(m), true)).toEqual({});
+    expect(buildPatch(m, base(m), true, true)).toEqual({});
   });
 
   it('sends the native ISO birth date as is', () => {
     const m = me();
-    expect(buildPatch(m, { ...base(m), birthDate: '1991-01-02' }, true)).toEqual({
+    expect(buildPatch(m, { ...base(m), birthDate: '1991-01-02' }, true, true)).toEqual({
       birth_date: '1991-01-02',
     });
   });
 
   it('adds current_password only when email or password change', () => {
     const m = me();
-    expect(buildPatch(m, { ...base(m), email: 'x@y.it', currentPassword: 'old' }, true)).toEqual({
+    expect(
+      buildPatch(m, { ...base(m), email: 'x@y.it', currentPassword: 'old' }, true, true),
+    ).toEqual({
       email: 'x@y.it',
       current_password: 'old',
     });
     expect(
-      buildPatch(m, { ...base(m), password: 'newpassword', currentPassword: 'old' }, true),
+      buildPatch(m, { ...base(m), password: 'newpassword', currentPassword: 'old' }, true, true),
     ).toEqual({ password: 'newpassword', current_password: 'old' });
-    expect(buildPatch(m, { ...base(m), username: 'luigi', currentPassword: 'old' }, true)).toEqual({
+    expect(
+      buildPatch(m, { ...base(m), username: 'luigi', currentPassword: 'old' }, true, true),
+    ).toEqual({
       username: 'luigi',
     });
   });
 
   it('ignores physiological fields for non-athletes', () => {
     const m = me();
-    expect(buildPatch(m, { ...base(m), maxHr: 100, weightKg: 1 }, false)).toEqual({});
+    expect(buildPatch(m, { ...base(m), maxHr: 100, weightKg: 1 }, false, true)).toEqual({});
+  });
+
+  it('buildPatch omits heart rate without consent', () => {
+    const m = me();
+    const patch = buildPatch(
+      m,
+      { ...base(m), maxHr: 185, restingHr: 45, weightKg: 71 },
+      true,
+      false,
+    );
+    expect(patch).toEqual({ weight_kg: 71 });
+    expect(patch).not.toHaveProperty('max_hr');
+    expect(patch).not.toHaveProperty('resting_hr');
   });
 
   it('sends language and timezone when changed', () => {
     const m = me();
-    expect(buildPatch(m, { ...base(m), language: 'en', timezone: 'UTC' }, true)).toEqual({
+    expect(buildPatch(m, { ...base(m), language: 'en', timezone: 'UTC' }, true, true)).toEqual({
       language: 'en',
       timezone: 'UTC',
     });

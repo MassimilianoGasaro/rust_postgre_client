@@ -33,6 +33,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/auth/reset-password.page').then((m) => m.ResetPasswordPage),
   },
+  {
+    // pubblica e senza guard: si legge anche prima di registrarsi o con una sessione aperta
+    path: 'privacy',
+    loadComponent: () => import('./features/privacy/privacy.page').then((m) => m.PrivacyPage),
+  },
   { path: '', pathMatch: 'full', redirectTo: homeRedirect },
   {
     // tutte le pagine protette vivono dentro la shell

@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AuthService } from './auth.service';
-import { UserInfo } from '../api/models';
+import { RegisterRequest, UserInfo } from '../api/models';
 
 const STORAGE_KEY = 'rp.auth';
 const user: UserInfo = { id: 1, email: 'a@b.it', username: 'ada', role: 'athlete' };
@@ -55,15 +55,19 @@ describe('AuthService', () => {
     const { auth, http } = setup();
     const token = fakeJwt(future());
     const coach: UserInfo = { ...user, role: 'coach' };
-    auth.register({ email: 'a@b.it', username: 'ada', password: 'pw', role: 'coach' }).subscribe();
-
-    const req = http.expectOne('/api/auth/register');
-    expect(req.request.body).toEqual({
+    const request: RegisterRequest = {
       email: 'a@b.it',
       username: 'ada',
       password: 'pw',
       role: 'coach',
-    });
+      service_consent: true,
+      hr_consent: false,
+      privacy_policy_version: '2026-12-04',
+    };
+    auth.register(request).subscribe();
+
+    const req = http.expectOne('/api/auth/register');
+    expect(req.request.body).toEqual(request);
     req.flush({ token, user: coach });
 
     expect(auth.role()).toBe('coach');
