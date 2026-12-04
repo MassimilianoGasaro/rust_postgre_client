@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../core/auth/auth.service';
+import { dateLocale } from '../../core/format/date-locale';
+import { PRIVACY_POLICY_VERSION } from '../../core/privacy';
 import { IconComponent } from '../../shared/icon.component';
 
 const CONTROLLER_EMAIL = 'gasaromassimiliano@gmail.com';
@@ -83,7 +86,7 @@ const SECTIONS: Section[] = [
       {{ 'privacy.back' | transloco }}
     </a>
     <h1 class="ui-h1">{{ 'privacy.title' | transloco }}</h1>
-    <p class="ui-muted version">{{ 'privacy.version' | transloco }}</p>
+    <p class="ui-muted version">{{ 'privacy.version' | transloco: { date: versionDate() } }}</p>
 
     <div class="stack">
       @for (s of sections; track s.titleKey) {
@@ -110,6 +113,18 @@ const SECTIONS: Section[] = [
 })
 export class PrivacyPage {
   private readonly auth = inject(AuthService);
+  private readonly transloco = inject(TranslocoService);
+  private readonly lang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
+
+  /** Data di versione ricavata da `PRIVACY_POLICY_VERSION`, nella lingua attiva ("4 dicembre 2026"). */
+  protected readonly versionDate = computed(() =>
+    new Intl.DateTimeFormat(dateLocale(this.lang()), {
+      dateStyle: 'long',
+      timeZone: 'UTC',
+    }).format(new Date(PRIVACY_POLICY_VERSION)),
+  );
 
   protected readonly sections = SECTIONS;
   /** Chi ha fatto l'accesso torna alla home del ruolo (via `/`), gli altri al login. */

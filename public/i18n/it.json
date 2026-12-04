@@ -541,7 +541,7 @@
   },
   "privacy": {
     "title": "Informativa privacy",
-    "version": "Versione del 4 dicembre 2026",
+    "version": "Versione del {{date}}",
     "back": "Indietro",
     "s1": {
       "title": "Titolare e contatto",

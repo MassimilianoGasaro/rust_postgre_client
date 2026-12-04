@@ -4,6 +4,7 @@ import { signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { PrivacyPage } from './privacy.page';
 import { AuthService } from '../../core/auth/auth.service';
+import { PRIVACY_POLICY_VERSION } from '../../core/privacy';
 import { translocoTesting } from '../../testing';
 import itJson from '../../../../public/i18n/it.json';
 import enJson from '../../../../public/i18n/en.json';
@@ -11,7 +12,10 @@ import enJson from '../../../../public/i18n/en.json';
 function setup(loggedIn = false) {
   TestBed.configureTestingModule({
     imports: [PrivacyPage, translocoTesting()],
-    providers: [provideRouter([]), { provide: AuthService, useValue: { isLoggedIn: signal(loggedIn) } }],
+    providers: [
+      provideRouter([]),
+      { provide: AuthService, useValue: { isLoggedIn: signal(loggedIn) } },
+    ],
   });
   const fixture = TestBed.createComponent(PrivacyPage);
   fixture.detectChanges();
@@ -28,7 +32,9 @@ describe('PrivacyPage', () => {
 
   it('links the contact email with mailto', () => {
     const { el } = setup();
-    const link = el.querySelector<HTMLAnchorElement>('a[href="mailto:gasaromassimiliano@gmail.com"]');
+    const link = el.querySelector<HTMLAnchorElement>(
+      'a[href="mailto:gasaromassimiliano@gmail.com"]',
+    );
     expect(link?.textContent).toContain('gasaromassimiliano@gmail.com');
   });
 
@@ -68,6 +74,16 @@ describe('PrivacyPage', () => {
     expect(el.textContent).not.toMatch(/privacy\.s\d+/);
     expect(el.querySelector('h1')?.textContent).toContain(enJson.privacy.title);
     expect(el.textContent).toContain('Massimiliano Gasaro');
+  });
+
+  it('derives the version date from PRIVACY_POLICY_VERSION, in the active language', () => {
+    const { fixture, el } = setup();
+    const version = () => el.querySelector('.version')?.textContent?.trim();
+    expect(PRIVACY_POLICY_VERSION).toBe('2026-12-04');
+    expect(version()).toBe('Versione del 4 dicembre 2026');
+    TestBed.inject(TranslocoService).setActiveLang('en');
+    fixture.detectChanges();
+    expect(version()).toBe('Version of 4 December 2026');
   });
 
   it('has a back link to /login for an anonymous visitor', () => {

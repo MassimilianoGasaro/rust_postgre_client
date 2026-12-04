@@ -541,7 +541,7 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "version": "Version of 4 December 2026",
+    "version": "Version of {{date}}",
     "back": "Back",
     "s1": {
       "title": "Data controller and contact",
