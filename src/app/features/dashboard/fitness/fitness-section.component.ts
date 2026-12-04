@@ -8,12 +8,13 @@ import {
   signal,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { ActivityApi } from '../../../core/api/activity-api';
 import { errorKey } from '../../../core/api/errors';
-import { Activity, DateRange } from '../../../core/api/models';
+import { Activity, DateRange, Me } from '../../../core/api/models';
 import { UserApi } from '../../../core/api/user-api';
 import { CHART_THEME, ChartContext } from '../dashboard-charts';
 import {
@@ -64,7 +65,7 @@ interface KpiView {
 @Component({
   selector: 'app-fitness-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgxEchartsDirective, TranslocoPipe],
+  imports: [NgxEchartsDirective, RouterLink, TranslocoPipe],
   styles: `
     :host {
       display: block;
@@ -219,9 +220,18 @@ interface KpiView {
           }
           @case ('ok') {
             @if (points().length < 2) {
-              <p class="ui-empty" data-testid="fitness-empty">
-                {{ 'dashboard.fitness.empty' | transloco }}
-              </p>
+              @if (noConsent()) {
+                <p class="ui-empty" data-testid="fitness-no-consent">
+                  {{ 'dashboard.fitness.noConsent' | transloco }}
+                  <a class="ui-link" routerLink="/profile">{{
+                    'dashboard.fitness.noConsentLink' | transloco
+                  }}</a>
+                </p>
+              } @else {
+                <p class="ui-empty" data-testid="fitness-empty">
+                  {{ 'dashboard.fitness.empty' | transloco }}
+                </p>
+              }
             } @else {
               <section class="kpis" data-testid="fitness-kpis">
                 @for (k of kpis(); track k.label) {
@@ -321,20 +331,29 @@ export class FitnessSectionComponent {
     return s === null ? 'pace' : metricFor(s);
   });
 
-  /** Zona 2 dal profilo: solo per l'utente corrente (il coach non legge il profilo dell'atleta). */
-  protected readonly profileBand = toSignal(
+  /** Profilo dell'utente corrente: solo per l'utente corrente (il coach non legge il profilo dell'atleta). */
+  private readonly me = toSignal(
     toObservable(this.athleteId).pipe(
       switchMap((id) =>
         id !== null
           ? of(null)
           : this.userApi.me().pipe(
-              map((me) => hrBandFromProfile(me.profile.max_hr, me.profile.resting_hr)),
+              map((me): Me | null => me),
               catchError(() => of(null)),
             ),
       ),
     ),
     { initialValue: null },
   );
+
+  /** Zona 2 dal profilo. */
+  protected readonly profileBand = computed(() => {
+    const me = this.me();
+    return me === null ? null : hrBandFromProfile(me.profile.max_hr, me.profile.resting_hr);
+  });
+
+  /** Vista propria senza consenso cardiaco (con `me()` non caricato o fallito: nessun invito). */
+  protected readonly noConsent = computed(() => this.me()?.hr_consent === false);
 
   protected readonly band = linkedSignal<HrBand>(() => this.profileBand() ?? DEFAULT_BAND);
 

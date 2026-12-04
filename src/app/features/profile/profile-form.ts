@@ -113,9 +113,15 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /**
  * Corpo del PATCH: solo i campi cambiati rispetto al profilo caricato; un campo opzionale
- * svuotato diventa `null`. I dati fisiologici entrano solo per gli atleti.
+ * svuotato diventa `null`. I dati fisiologici entrano solo per gli atleti; la frequenza
+ * cardiaca (massima e a riposo) solo con il consenso.
  */
-export function buildPatch(me: Me, v: ProfileFormValue, isAthlete: boolean): UpdateMeRequest {
+export function buildPatch(
+  me: Me,
+  v: ProfileFormValue,
+  isAthlete: boolean,
+  hrConsent: boolean,
+): UpdateMeRequest {
   const patch: UpdateMeRequest = {};
 
   const email = v.email.trim();
@@ -142,8 +148,11 @@ export function buildPatch(me: Me, v: ProfileFormValue, isAthlete: boolean): Upd
       const weight = v.weightKg === null ? null : round1(v.weightKg);
       if (weight !== p.weight_kg) patch.weight_kg = weight;
     }
-    if (v.maxHr !== p.max_hr) patch.max_hr = v.maxHr;
-    if (v.restingHr !== p.resting_hr) patch.resting_hr = v.restingHr;
+    // senza consenso il backend rifiuta la frequenza cardiaca (HR_CONSENT_REQUIRED)
+    if (hrConsent) {
+      if (v.maxHr !== p.max_hr) patch.max_hr = v.maxHr;
+      if (v.restingHr !== p.resting_hr) patch.resting_hr = v.restingHr;
+    }
     if (v.ftpWatts !== p.ftp_watts) patch.ftp_watts = v.ftpWatts;
     const pace = v.thresholdPace.trim() === '' ? null : paceToSeconds(v.thresholdPace);
     if (pace !== p.threshold_pace_s_per_km) patch.threshold_pace_s_per_km = pace;

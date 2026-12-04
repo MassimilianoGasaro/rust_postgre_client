@@ -5,7 +5,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService } from '../../core/auth/auth.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { errorKey } from '../../core/api/errors';
-import { Role } from '../../core/api/models';
+import { RegisterRequest, Role } from '../../core/api/models';
+import { PRIVACY_POLICY_VERSION } from '../../core/privacy';
 import { IconComponent } from '../../shared/icon.component';
 import { PasswordToggleComponent } from '../../shared/password-toggle.component';
 import { AuthLayoutComponent } from './auth-layout.component';
@@ -92,6 +93,36 @@ import { AUTH_PAGE_STYLES } from './auth-page.styles';
           }}</small>
         </div>
 
+        <div class="ui-form-row">
+          <label class="ui-check">
+            <input
+              type="checkbox"
+              formControlName="serviceConsent"
+              data-testid="service-consent"
+              [attr.aria-invalid]="serviceConsentMissing() ? true : null"
+              [attr.aria-describedby]="
+                serviceConsentMissing() ? 'register-service-consent-hint' : null
+              "
+            />
+            <span
+              >{{ 'auth.serviceConsentBefore' | transloco
+              }}<a class="ui-link" routerLink="/privacy" target="_blank" rel="noopener">{{
+                'auth.serviceConsentLink' | transloco
+              }}</a
+              >{{ 'auth.serviceConsentAfter' | transloco }}</span
+            >
+          </label>
+          @if (serviceConsentMissing()) {
+            <small class="ui-hint ui-hint--error" id="register-service-consent-hint" role="alert">{{
+              'auth.serviceConsentRequired' | transloco
+            }}</small>
+          }
+          <label class="ui-check">
+            <input type="checkbox" formControlName="hrConsent" data-testid="hr-consent" />
+            <span>{{ 'auth.hrConsent' | transloco }}</span>
+          </label>
+        </div>
+
         <button class="ui-btn ui-btn--block" type="submit" [disabled]="form.invalid || busy()">
           {{ 'auth.register' | transloco }}
         </button>
@@ -115,7 +146,15 @@ export class RegisterPage {
     username: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9_.-]{3,50}$/)]],
     password: ['', [Validators.required, Validators.minLength(8)]],
     role: ['athlete' as Role],
+    serviceConsent: [false, [Validators.requiredTrue]],
+    hrConsent: [false],
   });
+  /** Il promemoria compare solo dopo che l'utente ha toccato la casella e l'ha lasciata vuota. */
+  protected serviceConsentMissing(): boolean {
+    const c = this.form.controls.serviceConsent;
+    return (c.touched || c.dirty) && !c.value;
+  }
+
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -123,7 +162,17 @@ export class RegisterPage {
     if (this.form.invalid || this.busy()) return;
     this.busy.set(true);
     this.error.set(null);
-    this.auth.register(this.form.getRawValue()).subscribe({
+    const { email, username, password, role, serviceConsent, hrConsent } = this.form.getRawValue();
+    const body: RegisterRequest = {
+      email,
+      username,
+      password,
+      role,
+      service_consent: serviceConsent,
+      hr_consent: hrConsent,
+      privacy_policy_version: PRIVACY_POLICY_VERSION,
+    };
+    this.auth.register(body).subscribe({
       next: (user) => {
         // il profilo nasce con la lingua di default: allinealo a quella scelta durante la registrazione
         this.language.set(this.language.current());

@@ -11,6 +11,7 @@
     "requests": "Richieste",
     "athletes": "Atleti",
     "profile": "Profilo",
+    "privacy": "Informativa privacy",
     "pendingBadge": "{{count}} richieste in attesa",
     "pendingBadgeOne": "1 richiesta in attesa"
   },
@@ -120,6 +121,11 @@
     "password": "Password",
     "usernameHint": "3-50 caratteri: lettere, cifre, _ . -",
     "passwordHint": "Almeno 8 caratteri",
+    "serviceConsentBefore": "Ho almeno 14 anni, ho letto l'",
+    "serviceConsentLink": "informativa privacy",
+    "serviceConsentAfter": " e acconsento al trattamento dei miei dati per usare VO2maxxy.",
+    "hrConsent": "Acconsento al trattamento dei dati sulla mia frequenza cardiaca (dalle attività importate e dal profilo) per le statistiche di allenamento. Posso revocare il consenso in qualsiasi momento dal profilo.",
+    "serviceConsentRequired": "Per registrarti serve il consenso al trattamento dei dati.",
     "role": "Sono",
     "roleAthlete": "Atleta",
     "roleCoach": "Allenatore",
@@ -145,7 +151,8 @@
     "registerSubtitle": "Tutti i tuoi allenamenti in un unico posto",
     "emailPlaceholder": "nome@esempio.com",
     "show": "Mostra",
-    "hide": "Nascondi"
+    "hide": "Nascondi",
+    "privacyLink": "Informativa privacy"
   },
   "common": {
     "cancel": "Annulla",
@@ -214,6 +221,8 @@
       "scope": "Analisi su: {{sport}} (attività di almeno 15 minuti con FC)",
       "unsupported": "I grafici di forma sono disponibili per corsa, camminata, escursionismo e ciclismo.",
       "empty": "Servono almeno 2 attività con frequenza cardiaca e velocità nel periodo selezionato.",
+      "noConsent": "Le metriche di forma usano la frequenza cardiaca, che non stai condividendo.",
+      "noConsentLink": "Dai il consenso nel profilo",
       "band": {
         "label": "Fascia FC",
         "min": "Min bpm",
@@ -309,6 +318,17 @@
     "save": "Salva",
     "saving": "Salvataggio in corso…",
     "saved": "Profilo salvato.",
+    "privacy": {
+      "title": "Privacy",
+      "hrConsent": "Acconsento al trattamento dei dati sulla mia frequenza cardiaca (dalle attività importate e dal profilo) per le statistiche di allenamento.",
+      "hrConsentHint": "Le attività già importate restano senza frequenza cardiaca.",
+      "policyLink": "Leggi l'informativa privacy",
+      "revoke": {
+        "title": "Revocare il consenso?",
+        "message": "Verranno cancellati definitivamente la frequenza cardiaca media e massima di tutte le attività, la FC massima e a riposo del profilo e i file originali delle attività.",
+        "confirm": "Revoca e cancella"
+      }
+    },
     "errors": {
       "email": "Inserisci un indirizzo email valido.",
       "username": "3-50 caratteri: lettere, cifre, _ . -",
@@ -399,6 +419,7 @@
     "FILE_TOO_LARGE": "Il file è troppo grande.",
     "FORBIDDEN": "Non hai i permessi per questa operazione.",
     "GENERIC": "Si è verificato un errore. Riprova.",
+    "HR_CONSENT_REQUIRED": "Per salvare la frequenza cardiaca serve il consenso, che puoi dare nella sezione Privacy.",
     "IMPORT_INTERRUPTED": "Import interrotto: carica di nuovo il file.",
     "IMPORT_IN_PROGRESS": "C'è già un'importazione in corso: attendi che termini.",
     "INTERNAL": "Errore interno del server. Riprova più tardi.",
@@ -412,6 +433,7 @@
     "NO_FILES": "Nessun file selezionato.",
     "PARSE_ERROR": "Impossibile leggere il file.",
     "PLANNED_WORKOUT_NOT_FOUND": "Allenamento pianificato non trovato.",
+    "PRIVACY_POLICY_OUTDATED": "L'informativa privacy è stata aggiornata: ricarica la pagina e rileggila prima di registrarti.",
     "ROLE_FORBIDDEN": "Il tuo ruolo non può eseguire questa operazione.",
     "UNAUTHORIZED": "Sessione non valida: accedi di nuovo.",
     "UNSUPPORTED_FORMAT": "Formato di file non supportato.",
@@ -533,6 +555,72 @@
       "errors": {
         "date": "Inserisci una data valida."
       }
+    }
+  },
+  "privacy": {
+    "title": "Informativa privacy",
+    "version": "Versione del {{date}}",
+    "back": "Indietro",
+    "s1": {
+      "title": "Titolare e contatto",
+      "body1": "Il titolare del trattamento dei dati è Massimiliano Gasaro, a titolo privato.",
+      "body2": "Per qualsiasi domanda o richiesta sui tuoi dati scrivi a:"
+    },
+    "s2": {
+      "title": "Quali dati trattiamo",
+      "body1": "Per farti usare VO2maxxy trattiamo questi dati.",
+      "body2": "Account: email, nome utente, ruolo e password (che conserviamo solo in forma cifrata).",
+      "body3": "Profilo: lingua, fuso orario, data di nascita, sesso, peso, FTP e ritmo soglia.",
+      "body4": "Attività importate, con il file originale e il tracciato GPS.",
+      "body5": "Frequenza cardiaca: solo se ci dai il consenso.",
+      "body6": "Allenamenti pianificati e modelli di allenamento.",
+      "body7": "Collegamenti con il coach."
+    },
+    "s3": {
+      "title": "Perché li trattiamo",
+      "body1": "Usiamo i tuoi dati per fornirti il servizio: archivio delle attività, statistiche, calendario e condivisione con il coach scelto dall'atleta."
+    },
+    "s4": {
+      "title": "Su quale base",
+      "body1": "Per fornire il servizio: il contratto con te (art. 6.1.b del GDPR).",
+      "body2": "Per la frequenza cardiaca: il tuo consenso esplicito (art. 9.2.a del GDPR). Il consenso è facoltativo."
+    },
+    "s5": {
+      "title": "Chi vede i tuoi dati",
+      "body1": "I tuoi dati sono visibili a te.",
+      "body2": "Sono visibili anche al coach che hai collegato, finché il collegamento è attivo.",
+      "body3": "Nessun altro utente li vede."
+    },
+    "s6": {
+      "title": "I fornitori che usiamo",
+      "body1": "Ci appoggiamo a questi fornitori, che trattano i dati per conto del titolare:",
+      "body2": "Render: i server dell'API (a Francoforte).",
+      "body3": "Neon: il database.",
+      "body4": "Cloudflare: la pubblicazione del sito."
+    },
+    "s7": {
+      "title": "Per quanto tempo li conserviamo",
+      "body1": "Conserviamo i tuoi dati finché il tuo account esiste.",
+      "body2": "Se elimini un'attività o l'account, cancelliamo i relativi dati e file.",
+      "body3": "I backup dei fornitori possono conservarli ancora per un periodo limitato."
+    },
+    "s8": {
+      "title": "I tuoi diritti",
+      "body1": "Hai questi diritti sui tuoi dati:",
+      "body2": "accesso, rettifica, limitazione e opposizione al trattamento;",
+      "body3": "cancellazione, anche dal profilo;",
+      "body4": "portabilità, scrivendo all'email indicata sopra;",
+      "body5": "revoca del consenso alla frequenza cardiaca, dal profilo: non ha effetto sui trattamenti già fatti;",
+      "body6": "reclamo al Garante per la protezione dei dati personali, sul sito:"
+    },
+    "s9": {
+      "title": "Cookie e strumenti nel browser",
+      "body1": "Nel tuo browser salviamo solo il token di accesso e la lingua scelta. Sono strumenti tecnici.",
+      "body2": "Non usiamo cookie di profilazione né statistiche di terze parti."
+    },
+    "s10": {
+      "title": "Età minima",
+      "body1": "Per usare VO2maxxy devi avere almeno 14 anni."
     }
   }
 }

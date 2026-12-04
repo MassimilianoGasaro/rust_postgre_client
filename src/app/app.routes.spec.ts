@@ -75,6 +75,17 @@ describe('routes', () => {
     expect(await go('/register')).toBe('/register');
   });
 
+  it('keeps /privacy open to anonymous users, athletes and coaches', async () => {
+    const anonymous = await setup(null);
+    expect(await anonymous('/privacy')).toBe('/privacy');
+    TestBed.resetTestingModule();
+    const athlete = await setup('athlete');
+    expect(await athlete('/privacy')).toBe('/privacy');
+    TestBed.resetTestingModule();
+    const coach = await setup('coach');
+    expect(await coach('/privacy')).toBe('/privacy');
+  });
+
   it('keeps anonymous users out of /dashboard', async () => {
     const go = await setup(null);
     expect(await go('/dashboard')).toBe('/login');
