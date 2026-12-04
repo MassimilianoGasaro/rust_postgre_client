@@ -37,10 +37,19 @@ function fill(el: HTMLElement, selector: string, value: string) {
   input.dispatchEvent(new Event('input'));
 }
 
-function fillAll(ctx: ReturnType<typeof setup>, password = 'password1') {
+function fillAll(ctx: ReturnType<typeof setup>, password = 'password1', serviceConsent = true) {
   fill(ctx.el, 'input[type="email"]', 'a@b.it');
   fill(ctx.el, 'input[formcontrolname="username"]', 'mario.rossi');
   fill(ctx.el, 'input[type="password"]', password);
+  if (serviceConsent) toggle(ctx, 'service-consent');
+  ctx.fixture.detectChanges();
+}
+
+const check = (el: HTMLElement, testid: string) =>
+  el.querySelector<HTMLInputElement>(`input[data-testid="${testid}"]`)!;
+
+function toggle(ctx: ReturnType<typeof setup>, testid: string) {
+  check(ctx.el, testid).click();
   ctx.fixture.detectChanges();
 }
 
@@ -70,6 +79,9 @@ describe('RegisterPage', () => {
       username: 'mario.rossi',
       password: 'password1',
       role: 'athlete',
+      service_consent: true,
+      hr_consent: false,
+      privacy_policy_version: '2026-12-04',
     });
   });
 
@@ -112,6 +124,67 @@ describe('RegisterPage', () => {
     });
     expect(ctx.navigate).toHaveBeenCalledWith('/coach/athletes');
     expect(ctx.language.set).toHaveBeenCalledWith('en');
+  });
+
+  it('disables submit until the service consent is checked', () => {
+    const ctx = setup();
+    fillAll(ctx, 'password1', false);
+    expect(submitBtn(ctx.el).disabled).toBe(true);
+    toggle(ctx, 'service-consent');
+    expect(submitBtn(ctx.el).disabled).toBe(false);
+  });
+
+  it('shows the consent hint after unchecking the service consent', () => {
+    const ctx = setup();
+    fillAll(ctx);
+    expect(ctx.el.textContent).not.toContain(itJson.auth.serviceConsentRequired);
+    toggle(ctx, 'service-consent');
+    expect(ctx.el.textContent).toContain(itJson.auth.serviceConsentRequired);
+    expect(ctx.el.querySelector('.ui-hint--error')).not.toBeNull();
+    expect(submitBtn(ctx.el).disabled).toBe(true);
+  });
+
+  it('sends both consents and the policy version', () => {
+    const ctx = setup();
+    fillAll(ctx);
+    submitBtn(ctx.el).click();
+    const first = ctx.ctrl.expectOne('/api/auth/register').request.body;
+    expect(first.service_consent).toBe(true);
+    expect(first.hr_consent).toBe(false);
+    expect(first.privacy_policy_version).toBe('2026-12-04');
+  });
+
+  it('sends hr_consent true when the heart-rate consent is checked', () => {
+    const ctx = setup();
+    fillAll(ctx);
+    toggle(ctx, 'hr-consent');
+    submitBtn(ctx.el).click();
+    const body = ctx.ctrl.expectOne('/api/auth/register').request.body;
+    expect(body.hr_consent).toBe(true);
+    expect(body.service_consent).toBe(true);
+  });
+
+  it('opens the privacy policy in a new tab', () => {
+    const ctx = setup();
+    const link = ctx.el.querySelector<HTMLAnchorElement>('a[href="/privacy"]')!;
+    expect(link).not.toBeNull();
+    expect(link.target).toBe('_blank');
+    expect(link.rel).toContain('noopener');
+  });
+
+  it('shows the translated PRIVACY_POLICY_OUTDATED error', () => {
+    const ctx = setup();
+    fillAll(ctx);
+    submitBtn(ctx.el).click();
+    ctx.ctrl
+      .expectOne('/api/auth/register')
+      .flush(
+        { error: 'x', code: 'PRIVACY_POLICY_OUTDATED', status: 409 },
+        { status: 409, statusText: 'Conflict' },
+      );
+    ctx.fixture.detectChanges();
+    expect(ctx.el.textContent).toContain(itJson.errors.PRIVACY_POLICY_OUTDATED);
+    expect(ctx.navigate).not.toHaveBeenCalled();
   });
 
   it('shows the translated EMAIL_TAKEN error', () => {

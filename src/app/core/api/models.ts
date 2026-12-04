@@ -19,14 +19,12 @@ export interface RegisterRequest {
   username: string;
   password: string;
   role: Role;
-  // TODO: i tre campi di consenso diventano obbligatori nel task "consensi alla registrazione",
-  // quando la pagina di registrazione costruisce il corpo esplicito.
   /** Consenso al trattamento necessario al servizio (obbligatorio) */
-  service_consent?: boolean;
+  service_consent: boolean;
   /** Consenso al trattamento della frequenza cardiaca (facoltativo) */
-  hr_consent?: boolean;
+  hr_consent: boolean;
   /** Versione dell'informativa privacy letta */
-  privacy_policy_version?: string;
+  privacy_policy_version: string;
 }
 
 export interface Profile {
