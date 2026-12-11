@@ -655,7 +655,7 @@
     "who": {
       "title": "Per chi è",
       "body1": "VO2maxxy è per chi corre, pedala o pratica altri sport da amatore, registra gli allenamenti con un orologio sportivo e vuole una visione chiara di come sta andando e di cosa viene dopo.",
-      "body2": "Se ti alleni con un allenatore puoi collegarti a lui: vede le tue attività e la tua dashboard, in sola lettura."
+      "body2": "Se ti alleni con un allenatore puoi collegarti a lui: vede le tue attività e la tua dashboard (in sola lettura) e può pianificare allenamenti nel tuo calendario."
     },
     "how": {
       "title": "Come funziona",
@@ -685,7 +685,7 @@
       "q5": "Dove vanno i miei dati?",
       "a5": "Le tue attività vengono conservate per far funzionare il servizio. La frequenza cardiaca è usata per i grafici della forma solo se dai il consenso, e puoi cambiare scelta dal profilo. L’informativa privacy, linkata in fondo a questa pagina, spiega i dettagli.",
       "q6": "Posso usarlo con un allenatore?",
-      "a6": "Sì. Invia una richiesta al tuo allenatore dal tuo account; quando accetta, vede le tue attività e la tua dashboard in sola lettura."
+      "a6": "Sì. Invia una richiesta al tuo allenatore dal tuo account; quando accetta, vede le tue attività e la tua dashboard (in sola lettura) e può pianificare allenamenti nel tuo calendario."
     },
     "closing": {
       "title": "Pronto a vedere chiaro nei tuoi allenamenti?",

@@ -655,7 +655,7 @@
     "who": {
       "title": "Who it's for",
       "body1": "VO2maxxy is for runners, cyclists and other amateur athletes who record their training with a sports watch and want a clear view of how they are doing and what comes next.",
-      "body2": "If you work with a coach, you can connect with them: they see your activities and your dashboard in read-only mode."
+      "body2": "If you work with a coach, you can connect with them: they see your activities and your dashboard (read-only) and can plan workouts in your calendar."
     },
     "how": {
       "title": "How it works",
@@ -685,7 +685,7 @@
       "q5": "Where does my data go?",
       "a5": "Your activities are stored to run the service. Heart rate is only used for your fitness charts if you give your consent, and you can change this in your profile. The privacy policy, linked at the bottom of this page, explains the details.",
       "q6": "Can I use it with a coach?",
-      "a6": "Yes. Send a request to your coach from your account; once they accept, they can see your activities and your dashboard in read-only mode."
+      "a6": "Yes. Send a request to your coach from your account; once they accept, they can see your activities and your dashboard (read-only) and plan workouts in your calendar."
     },
     "closing": {
       "title": "Ready to see your training clearly?",

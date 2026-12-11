@@ -70,6 +70,19 @@ describe.each(LANGS)('landing copy (%s)', (_lang, json) => {
   });
 });
 
+describe('landing copy, coach access', () => {
+  // il coach può anche pianificare allenamenti nel calendario dell'atleta: "sola lettura" da solo sarebbe falso
+  it('says the coach can plan workouts in the calendar, in both languages', () => {
+    for (const key of ['who.body2', 'faq.a6'] as const) {
+      const [section, item] = key.split('.') as ['who' | 'faq', string];
+      const it = (itJson.landing[section] as Record<string, string>)[item];
+      const en = (enJson.landing[section] as Record<string, string>)[item];
+      expect(it, key).toMatch(/calendario/i);
+      expect(en, key).toMatch(/calendar/i);
+    }
+  });
+});
+
 describe('landing copy, pinned texts', () => {
   it('uses the agreed call to action', () => {
     expect(itJson.landing.hero.cta).toBe('Crea il tuo account');
