@@ -61,6 +61,14 @@ export class LanguageService {
     }
   }
 
+  /**
+   * Lingua di partenza di una pagina (la landing): se l'utente non ha mai scelto, applica `lang`
+   * senza salvarla; una scelta già salvata vince sempre.
+   */
+  useDefaultIfUnset(lang: Lang): void {
+    if (readStored() === null) this.apply(lang, false);
+  }
+
   /** Cambia lingua; se loggato la salva anche nel profilo. */
   set(lang: Lang): void {
     this.apply(lang, true);
@@ -76,7 +84,7 @@ export class LanguageService {
     // accessibilità: <html lang> e titolo della scheda seguono la lingua attiva
     this.document.documentElement.lang = lang;
     this.transloco
-      .selectTranslate('app.title', {}, lang)
+      .selectTranslate('app.documentTitle', {}, lang)
       .pipe(take(1))
       .subscribe((title) => {
         // un risultato tardivo di una lingua non più attiva non deve sovrascrivere il titolo

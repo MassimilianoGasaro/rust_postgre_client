@@ -1,6 +1,7 @@
 {
   "app": {
-    "title": "VO2maxxy"
+    "title": "VO2maxxy",
+    "documentTitle": "VO2maxxy – Allenamento, attività e statistiche in un unico posto"
   },
   "nav": {
     "dashboard": "Dashboard",

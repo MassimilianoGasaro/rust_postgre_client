@@ -7,6 +7,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { LanguageService } from './language.service';
 import { AuthService } from '../auth/auth.service';
 import { translocoTesting } from '../../testing';
+import itJson from '../../../../public/i18n/it.json';
+import enJson from '../../../../public/i18n/en.json';
 
 function setup(loggedIn: boolean) {
   TestBed.configureTestingModule({
@@ -136,10 +138,10 @@ describe('LanguageService', () => {
     const { service } = setup(false);
     service.set('en');
     expect(document.documentElement.lang).toBe('en');
-    expect(document.title).toBe('VO2maxxy');
+    expect(document.title).toBe(enJson.app.documentTitle);
     service.set('it');
     expect(document.documentElement.lang).toBe('it');
-    expect(document.title).toBe('VO2maxxy');
+    expect(document.title).toBe(itJson.app.documentTitle);
   });
 
   it('init with a stored rp.lang=en updates <html lang> and the title', () => {
@@ -147,7 +149,35 @@ describe('LanguageService', () => {
     const { service } = setup(false);
     service.init();
     expect(document.documentElement.lang).toBe('en');
-    expect(document.title).toBe('VO2maxxy');
+    expect(document.title).toBe(enJson.app.documentTitle);
+  });
+
+  it('useDefaultIfUnset applies the language without saving it when nothing is stored', () => {
+    setNavigatorLanguage('it-IT');
+    const { service } = setup(false);
+    service.init();
+    service.useDefaultIfUnset('en');
+    expect(service.current()).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+    expect(localStorage.getItem('rp.lang')).toBeNull();
+  });
+
+  it('useDefaultIfUnset leaves a stored choice alone', () => {
+    localStorage.setItem('rp.lang', 'it');
+    const { service, transloco } = setup(false);
+    service.init();
+    const spy = vi.spyOn(transloco, 'setActiveLang');
+    service.useDefaultIfUnset('en');
+    expect(spy).not.toHaveBeenCalled();
+    expect(service.current()).toBe('it');
+  });
+
+  it('a choice made after useDefaultIfUnset is saved', () => {
+    const { service } = setup(false);
+    service.useDefaultIfUnset('en');
+    service.set('it');
+    expect(localStorage.getItem('rp.lang')).toBe('it');
+    expect(service.current()).toBe('it');
   });
 
   it('ignores a late title result when the active language changed meanwhile', () => {

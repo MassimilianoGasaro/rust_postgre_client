@@ -1,6 +1,7 @@
 {
   "app": {
-    "title": "VO2maxxy"
+    "title": "VO2maxxy",
+    "documentTitle": "VO2maxxy – Training, activities and stats in one place"
   },
   "nav": {
     "dashboard": "Dashboard",
