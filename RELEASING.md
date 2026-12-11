@@ -96,7 +96,7 @@ Il deploy parte da solo. Verifica:
 
 - nella scheda **Actions** del repository i job `client` e `deploy` del commit su `main` sono
   verdi;
-- il sito risponde con la nuova versione: apri https://app.vo2maxxy.com e ricarica
+- il sito risponde con la nuova versione: apri https://vo2maxxy.com e ricarica
   la pagina (Ctrl+F5 per ignorare la cache del browser).
 
 Se il job `deploy` fallisce, la versione precedente resta online: correggi con un `fix` (dal punto 2)
