@@ -623,5 +623,77 @@
       "title": "Età minima",
       "body1": "Per usare VO2maxxy devi avere almeno 14 anni."
     }
+  },
+  "landing": {
+    "nav": {
+      "login": "Accedi",
+      "register": "Registrati"
+    },
+    "hero": {
+      "title": "Segui forma e carico dei tuoi allenamenti. Pianifica le prossime settimane.",
+      "subtitle": "Importa le tue corse e uscite in bici, guarda come cambia la tua forma e pianifica il calendario di allenamento. Disponibile in italiano e inglese.",
+      "cta": "Crea il tuo account"
+    },
+    "load": {
+      "title": "La tua forma e il tuo carico",
+      "body1": "La dashboard riassume i tuoi allenamenti nel periodo che scegli (ultimi 7, 30 o 90 giorni, un anno o un intervallo personalizzato) e per ogni sport: numero di attività, distanza, tempo in movimento e dislivello, con grafici per periodo e per sport. Questo è il tuo carico: quanto hai fatto davvero.",
+      "body2": "La vista della forma mostra come cambia la tua condizione nel tempo. Confronta il tuo passo, o la tua velocità, a parità di fascia di frequenza cardiaca tra le attività, così vedi se vai più forte a parità di sforzo. Ti dà anche un indice di efficienza e l’attività più lunga nella fascia.",
+      "body3": "I grafici della forma sono disponibili per corsa, camminata, escursionismo e ciclismo, con attività di almeno 15 minuti registrate con la frequenza cardiaca. La frequenza cardiaca è un dato sulla salute: sei tu a decidere se farla usare a VO2maxxy, e puoi cambiare scelta dal profilo."
+    },
+    "plan": {
+      "title": "Pianifica il calendario di allenamento",
+      "body1": "Con il calendario settimanale programmi i tuoi allenamenti e vedi ciò che avevi previsto accanto a ciò che hai fatto davvero, con ogni sessione segnata come svolta o non svolta.",
+      "body2": "Costruisci allenamenti strutturati passo dopo passo: riscaldamento, allenamento, recupero e defaticamento, ciascuno a tempo, distanza o tasto lap, con un obiettivo di ritmo, frequenza cardiaca, potenza o cadenza. I blocchi ripetuti descrivono le ripetute in poche righe.",
+      "body3": "Salva nella libreria gli allenamenti che usi spesso e riutilizzali quando ti servono."
+    },
+    "import": {
+      "title": "Importa le tue attività",
+      "body1": "Porta con te il tuo storico caricando dei file: attività in formato FIT, GPX e TCX, oppure l’esportazione completa del tuo account in ZIP.",
+      "body2": "Da Garmin Connect o dall’app COROS puoi esportare una singola attività, oppure richiedere l’esportazione completa dei tuoi dati e caricare il file ZIP così com’è, senza estrarlo.",
+      "body3": "Le attività già caricate vengono riconosciute e saltate, quindi puoi importare lo stesso file due volte senza problemi."
+    },
+    "who": {
+      "title": "Per chi è",
+      "body1": "VO2maxxy è per chi corre, pedala o pratica altri sport da amatore, registra gli allenamenti con un orologio sportivo e vuole una visione chiara di come sta andando e di cosa viene dopo.",
+      "body2": "Se ti alleni con un allenatore puoi collegarti a lui: vede le tue attività e la tua dashboard, in sola lettura."
+    },
+    "how": {
+      "title": "Come funziona",
+      "s1": {
+        "title": "Crea il tuo account",
+        "text": "Registrati con la tua email."
+      },
+      "s2": {
+        "title": "Importa le tue attività",
+        "text": "Carica i tuoi file FIT, GPX o TCX, oppure uno ZIP esportato da Garmin o COROS."
+      },
+      "s3": {
+        "title": "Controlla e pianifica",
+        "text": "Segui forma e carico, poi pianifica le prossime settimane nel calendario."
+      }
+    },
+    "faq": {
+      "title": "Domande frequenti",
+      "q1": "Quali file posso importare?",
+      "a1": "File FIT, GPX e TCX, e archivi ZIP con più file, come l’esportazione completa del tuo account Garmin o COROS. Gli altri formati vengono saltati e indicati come non supportati.",
+      "q2": "Funziona con Strava?",
+      "a2": "Per ora no: non c’è un collegamento diretto con Strava. Si importano invece i file esportati da Garmin Connect o dall’app COROS.",
+      "q3": "Quali sport sono supportati?",
+      "a3": "Corsa, ciclismo, nuoto, camminata, escursionismo, forza e altre attività compaiono nella dashboard. I grafici della forma sono disponibili per corsa, camminata, escursionismo e ciclismo.",
+      "q4": "Serve una fascia cardio?",
+      "a4": "Totali, grafici per periodo e calendario funzionano anche senza. I grafici della forma si basano sulla frequenza cardiaca, quindi servono attività registrate con la frequenza cardiaca per vederli.",
+      "q5": "Dove vanno i miei dati?",
+      "a5": "Le tue attività vengono conservate per far funzionare il servizio. La frequenza cardiaca è usata per i grafici della forma solo se dai il consenso, e puoi cambiare scelta dal profilo. L’informativa privacy, linkata in fondo a questa pagina, spiega i dettagli.",
+      "q6": "Posso usarlo con un allenatore?",
+      "a6": "Sì. Invia una richiesta al tuo allenatore dal tuo account; quando accetta, vede le tue attività e la tua dashboard in sola lettura."
+    },
+    "closing": {
+      "title": "Pronto a vedere chiaro nei tuoi allenamenti?",
+      "cta": "Crea il tuo account"
+    },
+    "footer": {
+      "privacy": "Informativa privacy",
+      "login": "Hai già un account? Accedi"
+    }
   }
 }
