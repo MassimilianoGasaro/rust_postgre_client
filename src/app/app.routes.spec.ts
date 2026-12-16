@@ -7,6 +7,7 @@ import { signal } from '@angular/core';
 import { routes } from './app.routes';
 import { LanguageService } from './core/i18n/language.service';
 import { translocoTesting } from './testing';
+import itJson from '../../public/i18n/it.json';
 
 /** JWT fittizio con solo il claim `exp` (basta a AuthService per considerare valida la sessione). */
 function jwt(expSecondsFromNow: number): string {
@@ -30,23 +31,33 @@ async function setup(role: 'athlete' | 'coach' | null) {
       provideHttpClientTesting(),
       {
         provide: LanguageService,
-        useValue: { init: vi.fn(), set: vi.fn(), current: signal<'it' | 'en'>('it') },
+        useValue: {
+          init: vi.fn(),
+          set: vi.fn(),
+          useDefaultIfUnset: vi.fn(),
+          current: signal<'it' | 'en'>('it'),
+        },
       },
     ],
   });
   const harness = await RouterTestingHarness.create();
   const router = TestBed.inject(Router);
   /** Naviga e restituisce l'URL finale dopo guardie e redirect. */
-  return async (url: string): Promise<string> => {
+  const go = async (url: string): Promise<string> => {
     await harness.navigateByUrl(url);
     return router.url;
   };
+  go.harness = harness;
+  return go;
 }
 
 describe('routes', () => {
-  it('redirects "" to /login when anonymous', async () => {
+  it('shows the landing page at "" when anonymous', async () => {
     const go = await setup(null);
-    expect(await go('/')).toBe('/login');
+    expect(await go('/')).toBe('/');
+    expect(go.harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(
+      itJson.landing.hero.title,
+    );
   });
 
   it('redirects "" to /dashboard for an athlete', async () => {
@@ -64,9 +75,9 @@ describe('routes', () => {
     expect(await go('/nope/nothing')).toBe('/dashboard');
   });
 
-  it('redirects an unknown path to /login when anonymous', async () => {
+  it('redirects an unknown path to the landing page when anonymous', async () => {
     const go = await setup(null);
-    expect(await go('/nope')).toBe('/login');
+    expect(await go('/nope')).toBe('/');
   });
 
   it('shows /login and /register to anonymous users', async () => {
