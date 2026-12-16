@@ -1,6 +1,7 @@
 {
   "app": {
-    "title": "VO2maxxy"
+    "title": "VO2maxxy",
+    "documentTitle": "VO2maxxy – Training, activities and stats in one place"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -621,6 +622,78 @@
     "s10": {
       "title": "Minimum age",
       "body1": "You must be at least 14 years old to use VO2maxxy."
+    }
+  },
+  "landing": {
+    "nav": {
+      "login": "Log in",
+      "register": "Sign up"
+    },
+    "hero": {
+      "title": "Track your fitness and training load. Plan your next weeks.",
+      "subtitle": "Import your runs and rides, see how your fitness is changing, and plan your training calendar. Available in Italian and English.",
+      "cta": "Create your account"
+    },
+    "load": {
+      "title": "Your fitness and training load",
+      "body1": "The dashboard sums up your training for any period you choose (the last 7 days, 30 days, 90 days, a year or a custom range) and for any sport: number of activities, distance, moving time and elevation gain, with charts by period and by sport. That is your training load: how much you actually did.",
+      "body2": "The fitness view shows how your form changes over time. It compares your pace, or your speed, at the same heart rate range across your activities, so you can see whether you are getting faster at the same effort. It also gives you an efficiency index and your longest activity in the range.",
+      "body3": "Fitness charts are available for running, walking, hiking and cycling, using activities of at least 15 minutes recorded with heart rate. Heart rate is health data, so you decide whether to let VO2maxxy use it, and you can change your choice in your profile."
+    },
+    "plan": {
+      "title": "Plan your training calendar",
+      "body1": "Use the weekly calendar to schedule your workouts and see what you planned next to what you actually did, with each session marked as done or missed.",
+      "body2": "Build structured workouts step by step: warm-up, work, recovery and cool-down, each by time, distance or lap button, with a target pace, heart rate, power or cadence. Repeat blocks describe intervals in a few lines.",
+      "body3": "Save the workouts you use often in your library and reuse them whenever you need them."
+    },
+    "import": {
+      "title": "Import your activities",
+      "body1": "Bring your history with you by uploading files: FIT, GPX and TCX activity files, or the full ZIP export of your account.",
+      "body2": "From Garmin Connect or the COROS app you can export a single activity, or request the complete export of your data and upload the ZIP as it is, without unpacking it.",
+      "body3": "Activities you have already uploaded are recognised and skipped, so you can safely import the same file twice."
+    },
+    "who": {
+      "title": "Who it's for",
+      "body1": "VO2maxxy is for runners, cyclists and other amateur athletes who record their training with a sports watch and want a clear view of how they are doing and what comes next.",
+      "body2": "If you work with a coach, you can connect with them: they see your activities and your dashboard (read-only) and can plan workouts in your calendar."
+    },
+    "how": {
+      "title": "How it works",
+      "s1": {
+        "title": "Create your account",
+        "text": "Sign up with your email."
+      },
+      "s2": {
+        "title": "Import your activities",
+        "text": "Upload your FIT, GPX or TCX files, or a ZIP export from Garmin or COROS."
+      },
+      "s3": {
+        "title": "Check and plan",
+        "text": "Follow your fitness and training load, then plan the weeks ahead in your calendar."
+      }
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "q1": "Which files can I import?",
+      "a1": "FIT, GPX and TCX files, and ZIP archives with several files, such as the full export of your Garmin or COROS account. Other formats are skipped and listed as not supported.",
+      "q2": "Does it work with Strava?",
+      "a2": "Not at the moment: there is no direct connection with Strava. You import files exported from Garmin Connect or the COROS app instead.",
+      "q3": "Which sports are supported?",
+      "a3": "Running, cycling, swimming, walking, hiking, strength and other activities appear in your dashboard. Fitness charts are available for running, walking, hiking and cycling.",
+      "q4": "Do I need a heart rate monitor?",
+      "a4": "Totals, charts by period and the calendar work without it. The fitness charts rely on heart rate, so you need activities recorded with heart rate to see them.",
+      "q5": "Where does my data go?",
+      "a5": "Your activities are stored to run the service. Heart rate is only used for your fitness charts if you give your consent, and you can change this in your profile. The privacy policy, linked at the bottom of this page, explains the details.",
+      "q6": "Can I use it with a coach?",
+      "a6": "Yes. Send a request to your coach from your account; once they accept, they can see your activities and your dashboard (read-only) and plan workouts in your calendar."
+    },
+    "closing": {
+      "title": "Ready to see your training clearly?",
+      "cta": "Create your account"
+    },
+    "footer": {
+      "privacy": "Privacy policy",
+      "login": "Already have an account? Log in"
     }
   }
 }

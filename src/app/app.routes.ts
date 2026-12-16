@@ -3,11 +3,11 @@ import { Routes } from '@angular/router';
 import { AuthService } from './core/auth/auth.service';
 import { authGuard, guestGuard, roleGuard } from './core/auth/guards';
 
-/** Destinazione di `''` e `**`: la home del ruolo, oppure /login se non c'è sessione. */
+/** Destinazione di `**`: la home del ruolo, oppure la landing (`/`) se non c'è sessione. */
 const homeRedirect = () => {
   const auth = inject(AuthService);
   const role = auth.role();
-  return role ? auth.homeFor(role) : '/login';
+  return role ? auth.homeFor(role) : '/';
 };
 
 export const routes: Routes = [
@@ -38,7 +38,13 @@ export const routes: Routes = [
     path: 'privacy',
     loadComponent: () => import('./features/privacy/privacy.page').then((m) => m.PrivacyPage),
   },
-  { path: '', pathMatch: 'full', redirectTo: homeRedirect },
+  {
+    // landing pubblica, solo per gli anonimi: chi ha una sessione va alla home del suo ruolo
+    path: '',
+    pathMatch: 'full',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/landing/landing.page').then((m) => m.LandingPage),
+  },
   {
     // tutte le pagine protette vivono dentro la shell
     path: '',
